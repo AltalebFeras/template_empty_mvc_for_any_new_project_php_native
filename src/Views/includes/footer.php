@@ -32,7 +32,7 @@ $year    = date('Y');
         <ul class="footer-links" role="list">
           <li><span>PHP 8.2+ Typed MVC</span></li>
           <li><span>Argon2id & Turnstile</span></li>
-          <li><span>Monolog 3 & Predis</span></li>
+          <li><span>Monolog 3</span></li>
           <li><span>Migrations & Background Jobs</span></li>
         </ul>
       </div>

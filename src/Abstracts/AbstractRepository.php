@@ -71,10 +71,10 @@ abstract class AbstractRepository
         $sql  = "SELECT * FROM `{$this->table}`";
         $stmt = $this->DB->prepare($sql);
         $stmt->execute();
+        $stmt->setFetchMode(PDO::FETCH_CLASS, "App\\Entities\\{$this->class}");
 
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $entityClass = "App\\Entities\\{$this->class}";
-            yield new $entityClass($row);
+        while ($entity = $stmt->fetch()) {
+            yield $entity;
         }
     }
 

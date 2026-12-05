@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Entities;
 
-use App\Services\Hydration;
-
 class User
 {
-    use Hydration;
     private int $userId;
     private string $firstName;
     private string $lastName;

@@ -122,7 +122,7 @@ $baseUrl = \App\Services\Config::baseUrl();
         <article class="card feature-card p-5">
           <div class="icon-wrap mb-3"><i class="bi bi-hdd-stack"></i></div>
           <h3>Cache &amp; Background Jobs</h3>
-          <p class="text-muted">Support de Redis avec repli automatique sur fichiers locaux et worker de tâches d'arrière-plan via CLI.</p>
+          <p class="text-muted">Worker de tâches d'arrière-plan via CLI, avec file d'attente en base de données.</p>
         </article>
 
       </div>
