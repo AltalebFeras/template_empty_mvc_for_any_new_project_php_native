@@ -1,0 +1,13 @@
+grumphp:
+    process_timeout: 600
+    tasks:
+        composer:
+            strict: true
+        phpcsfixer:
+            config: .php-cs-fixer.dist.php
+            using_cache: false
+        phpstan:
+            configuration: phpstan.neon
+            memory_limit: 512M
+        phpunit:
+            config_file: phpunit.xml

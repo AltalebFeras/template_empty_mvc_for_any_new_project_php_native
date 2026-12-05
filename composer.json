@@ -16,25 +16,33 @@
         }
     },
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "vlucas/phpdotenv": "^5.6",
         "phpmailer/phpmailer": "^6.9",
         "monolog/monolog": "^3.0",
         "predis/predis": "^2.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.1",
-        "phpstan/phpstan": "^2.0"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpro/grumphp": "^2.0",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpunit/phpunit": "^12.1"
     },
     "scripts": {
         "test": "phpunit --colors=always",
-        "analyse": "phpstan analyse src/ --level=6 --memory-limit=512M",
+        "stan": "phpstan analyse --memory-limit=512M",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "fix": "php-cs-fixer fix",
         "migrate": "php bin/migrate.php up",
         "migrate:down": "php bin/migrate.php down",
         "migrate:status": "php bin/migrate.php status",
         "worker": "php bin/worker.php"
     },
     "config": {
+        "allow-plugins": {
+            "phpro/grumphp": true
+        },
         "optimize-autoloader": true,
         "sort-packages": true
     }

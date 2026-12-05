@@ -23,12 +23,11 @@
 Thumbs.db
 .DS_Store
 
-# Composer
-composer.lock
-
 # PHPUnit
 .phpunit.result.cache
 .phpunit.cache/
 
 # PHPStan
 phpstan-baseline.neon
+# PHP-CS-Fixer
+.php-cs-fixer.cache
