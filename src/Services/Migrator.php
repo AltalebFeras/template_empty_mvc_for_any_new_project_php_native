@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use PDO;
@@ -144,17 +146,17 @@ final class Migrator
     private function ensureMigrationsTable(): void
     {
         $this->db->exec(
-            "CREATE TABLE IF NOT EXISTS `" . self::TABLE . "` (
+            'CREATE TABLE IF NOT EXISTS `' . self::TABLE . '` (
                 `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 `migration` VARCHAR(255) NOT NULL UNIQUE,
                 `applied_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
         );
     }
 
     private function getApplied(): array
     {
-        $stmt = $this->db->query("SELECT `migration` FROM `" . self::TABLE . "` ORDER BY `id` ASC");
+        $stmt = $this->db->query('SELECT `migration` FROM `' . self::TABLE . '` ORDER BY `id` ASC');
         return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
@@ -167,13 +169,13 @@ final class Migrator
 
     private function recordMigration(string $name): void
     {
-        $stmt = $this->db->prepare("INSERT INTO `" . self::TABLE . "` (`migration`) VALUES (:name)");
+        $stmt = $this->db->prepare('INSERT INTO `' . self::TABLE . '` (`migration`) VALUES (:name)');
         $stmt->execute([':name' => $name]);
     }
 
     private function removeMigration(string $name): void
     {
-        $stmt = $this->db->prepare("DELETE FROM `" . self::TABLE . "` WHERE `migration` = :name");
+        $stmt = $this->db->prepare('DELETE FROM `' . self::TABLE . '` WHERE `migration` = :name');
         $stmt->execute([':name' => $name]);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 /**
@@ -160,7 +162,7 @@ final class Csrf
         $now = time();
         $_SESSION[self::TOKEN_STORE_KEY] = array_filter(
             $_SESSION[self::TOKEN_STORE_KEY],
-            fn(array $entry) => $now <= $entry['expires_at']
+            fn (array $entry) => $now <= $entry['expires_at']
         );
     }
 }

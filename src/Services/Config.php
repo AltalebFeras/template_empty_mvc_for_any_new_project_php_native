@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use Dotenv\Dotenv;
@@ -150,5 +152,7 @@ final class Config
     /**
      * Prevents cloning of the singleton.
      */
-    private function __clone() {}
+    private function __clone()
+    {
+    }
 }

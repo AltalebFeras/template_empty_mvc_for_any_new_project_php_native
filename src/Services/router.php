@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Router — attribute-based route dispatcher.
  *
@@ -48,7 +50,7 @@ if (!in_array($method, $safeMethods, true)) {
         } catch (\Throwable) {
             // Logger not available — fail silently.
         }
-        (new HomeController())->page403();
+        new HomeController()->page403();
     }
 }
 
@@ -98,8 +100,9 @@ foreach (glob($controllerDir . '/*.php') as $file) {
                             'required_roles' => $routeAttr->roles,
                             'user_role'     => Authorization::currentRole(),
                         ]);
-                    } catch (\Throwable) {}
-                    (new HomeController())->page403();
+                    } catch (\Throwable) {
+                    }
+                    new HomeController()->page403();
                 }
             }
 
@@ -115,8 +118,9 @@ foreach (glob($controllerDir . '/*.php') as $file) {
                                 'permission' => $perm,
                                 'user_role'  => Authorization::currentRole(),
                             ]);
-                        } catch (\Throwable) {}
-                        (new HomeController())->page403();
+                        } catch (\Throwable) {
+                        }
+                        new HomeController()->page403();
                     }
                 }
             }
@@ -130,5 +134,5 @@ foreach (glob($controllerDir . '/*.php') as $file) {
 }
 
 if (!$dispatched) {
-    (new HomeController())->page404();
+    new HomeController()->page404();
 }

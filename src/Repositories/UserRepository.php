@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repositories;
 
 use App\Abstracts\AbstractRepository;
@@ -25,7 +27,7 @@ class UserRepository extends AbstractRepository
     public function findByEmail(string $email): ?\App\Entities\User
     {
         $stmt = $this->DB->prepare(
-            "SELECT * FROM `users` WHERE `email` = :email LIMIT 1"
+            'SELECT * FROM `users` WHERE `email` = :email LIMIT 1'
         );
         $stmt->execute([':email' => $email]);
         $result = $stmt->fetchObject(\App\Entities\User::class);

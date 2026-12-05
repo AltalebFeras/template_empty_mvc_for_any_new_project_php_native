@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Abstracts\AbstractController;
-use App\Services\Config;
 use App\Services\Route;
 
 class HomeController extends AbstractController
@@ -18,7 +19,7 @@ class HomeController extends AbstractController
     public function page403(): void
     {
         http_response_code(403);
-        header("Content-Type: text/html; charset=utf-8");
+        header('Content-Type: text/html; charset=utf-8');
         $this->render('home/403');
     }
 
@@ -26,7 +27,7 @@ class HomeController extends AbstractController
     public function page404(): void
     {
         http_response_code(404);
-        header("Content-Type: text/html; charset=utf-8");
+        header('Content-Type: text/html; charset=utf-8');
         $this->render('home/404');
     }
 
@@ -34,7 +35,7 @@ class HomeController extends AbstractController
     public function page500(): void
     {
         http_response_code(500);
-        header("Content-Type: text/html; charset=utf-8");
+        header('Content-Type: text/html; charset=utf-8');
         $this->render('home/500');
     }
 }

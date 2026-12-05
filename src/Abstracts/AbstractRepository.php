@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Abstracts;
 
+use App\Services\Database;
 use Generator;
 use PDO;
-use App\Services\Database;
 
 /**
  * Abstract Repository — base class for all entity repositories.
@@ -118,8 +120,8 @@ abstract class AbstractRepository
     public function create(array $data): bool
     {
         $data         = $this->prepareData($data);
-        $columns      = implode(', ', array_map(fn($k) => '`' . $this->validateColumnKey($k) . '`', array_keys($data)));
-        $placeholders = implode(', ', array_map(fn($k) => ":$k", array_keys($data)));
+        $columns      = implode(', ', array_map(fn ($k) => '`' . $this->validateColumnKey($k) . '`', array_keys($data)));
+        $placeholders = implode(', ', array_map(fn ($k) => ":$k", array_keys($data)));
 
         $sql  = "INSERT INTO `{$this->table}` ($columns) VALUES ($placeholders)";
         $stmt = $this->DB->prepare($sql);
@@ -144,7 +146,7 @@ abstract class AbstractRepository
         $pk   = strtolower($this->class) . '_id';
 
         $setClause = implode(', ', array_map(
-            fn($k) => '`' . $this->validateColumnKey($k) . '` = :' . $k,
+            fn ($k) => '`' . $this->validateColumnKey($k) . '` = :' . $k,
             array_keys($data)
         ));
 

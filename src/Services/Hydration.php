@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 /**
@@ -14,19 +16,17 @@ namespace App\Services;
 
 trait Hydration
 {
-
-
     public function __construct(array $data = [])
     {
         $this->hydrate($data);
     }
 
-     private function hydrate(array $data): void
+    private function hydrate(array $data): void
     {
         foreach ($data as $key => $value) {
             $parts = explode('_', $key);
             $Parts = array_map('ucfirst', $parts);
-            $setter = "set" . implode('', $Parts);
+            $setter = 'set' . implode('', $Parts);
 
             if (method_exists($this, $setter)) {
                 $this->$setter($value);

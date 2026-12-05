@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 /**
@@ -45,7 +47,8 @@ final class Cache
                     self::$memory[$key] = $decoded; // Promote to L1.
                     return $decoded;
                 }
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
 
         // L3: File.
@@ -78,7 +81,8 @@ final class Cache
             try {
                 $redis->setex("cache:{$key}", $ttl, $encoded);
                 return; // Redis is authoritative, skip file.
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
 
         // L3: File fallback.
@@ -96,7 +100,8 @@ final class Cache
         if ($redis !== null) {
             try {
                 $redis->del("cache:{$key}");
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
 
         self::fileDelete($key);
@@ -138,7 +143,8 @@ final class Cache
                 if (!empty($keys)) {
                     $redis->del($keys);
                 }
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
         }
 
         // Clear file cache directory.
@@ -184,7 +190,7 @@ final class Cache
     {
         $dir = self::cacheDir();
         if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+            mkdir($dir, 0o755, true);
         }
 
         $data = json_encode([

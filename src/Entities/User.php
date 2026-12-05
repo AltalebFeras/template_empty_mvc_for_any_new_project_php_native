@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entities;
 
 use App\Services\Hydration;
 
 class User
 {
+    use Hydration;
     private int $userId;
     private string $firstName;
     private string $lastName;
@@ -14,8 +17,6 @@ class User
     private bool $isActivated;
     private mixed $createdAt;
     private int $roleId;
-
-    use Hydration;
 
 
 

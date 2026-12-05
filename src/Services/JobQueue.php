@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 /**
@@ -32,7 +34,7 @@ final class JobQueue
         $db = Database::getInstance();
 
         $stmt = $db->prepare(
-            "INSERT INTO `" . self::TABLE . "` (`type`, `payload`, `status`, `attempts`, `run_at`, `created_at`)
+            'INSERT INTO `' . self::TABLE . "` (`type`, `payload`, `status`, `attempts`, `run_at`, `created_at`)
              VALUES (:type, :payload, 'pending', 0, :run_at, NOW())"
         );
 
@@ -63,7 +65,7 @@ final class JobQueue
 
             try {
                 $stmt = $db->prepare(
-                    "SELECT * FROM `" . self::TABLE . "`
+                    'SELECT * FROM `' . self::TABLE . "`
                      WHERE `status` = 'pending'
                        AND `run_at` <= NOW()
                        AND `attempts` < :max_attempts
@@ -82,7 +84,7 @@ final class JobQueue
 
                 // Mark as processing.
                 $update = $db->prepare(
-                    "UPDATE `" . self::TABLE . "` SET `status` = 'processing', `attempts` = `attempts` + 1 WHERE `id` = :id"
+                    'UPDATE `' . self::TABLE . "` SET `status` = 'processing', `attempts` = `attempts` + 1 WHERE `id` = :id"
                 );
                 $update->execute([':id' => $job['id']]);
                 $db->commit();
@@ -101,7 +103,7 @@ final class JobQueue
 
                 // Mark as completed.
                 $done = $db->prepare(
-                    "UPDATE `" . self::TABLE . "` SET `status` = 'completed', `completed_at` = NOW() WHERE `id` = :id"
+                    'UPDATE `' . self::TABLE . "` SET `status` = 'completed', `completed_at` = NOW() WHERE `id` = :id"
                 );
                 $done->execute([':id' => $job['id']]);
 
@@ -120,7 +122,7 @@ final class JobQueue
                 $runAt = date('Y-m-d H:i:s', time() + $retryDelay);
 
                 $fail = $db->prepare(
-                    "UPDATE `" . self::TABLE . "` SET `status` = :status, `error` = :error, `run_at` = :run_at WHERE `id` = :id"
+                    'UPDATE `' . self::TABLE . '` SET `status` = :status, `error` = :error, `run_at` = :run_at WHERE `id` = :id'
                 );
                 $fail->execute([
                     ':id'     => $job['id'],

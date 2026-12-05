@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use Monolog\Handler\StreamHandler;
@@ -37,7 +39,7 @@ final class Logger
         $logDir = dirname(__DIR__, 2) . '/' . Config::get('LOG_PATH', 'logs');
 
         if (!is_dir($logDir)) {
-            mkdir($logDir, 0755, true);
+            mkdir($logDir, 0o755, true);
         }
 
         $logFile = $logDir . '/' . $channel . '-' . date('Y-m-d') . '.log';

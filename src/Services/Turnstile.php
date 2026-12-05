@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services;
+declare(strict_types=1);
 
-use RuntimeException;
+namespace App\Services;
 
 /**
  * Cloudflare Turnstile Verification Service.
@@ -81,7 +81,8 @@ final class Turnstile
                     'http_code'  => $httpCode,
                     'curl_error' => $curlErr,
                 ]);
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
             return new TurnstileResult(false, ['api-call-failed']);
         }
 
@@ -129,7 +130,8 @@ final class TurnstileResult
     public function __construct(
         public readonly bool  $success,
         public readonly array $errorCodes = [],
-    ) {}
+    ) {
+    }
 
     public function failed(): bool
     {

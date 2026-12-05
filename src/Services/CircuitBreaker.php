@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 /**
@@ -144,7 +146,7 @@ final class CircuitBreaker
     {
         $dir = dirname(__DIR__, 2) . '/storage/cache/circuit_breaker';
         if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+            mkdir($dir, 0o755, true);
         }
         return $dir . '/' . md5($this->service) . '.json';
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
 use App\Abstracts\AbstractController;
@@ -37,7 +39,8 @@ class UserController extends AbstractController
     public function processLogin(): void
     {
         // --- Rate Limiting ---
-        RateLimiter::enforce('login',
+        RateLimiter::enforce(
+            'login',
             Config::getInt('RATE_LIMIT_LOGIN', 5),
             Config::getInt('RATE_LIMIT_WINDOW', 60)
         );

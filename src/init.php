@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Application Bootstrap
  *
@@ -18,11 +20,10 @@
 // -----------------------------------------------------------------------
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use App\Middleware\RequestLogger;
+use App\Middleware\SecurityHeaders;
 use App\Services\Config;
 use App\Services\Logger;
-use App\Middleware\SecurityHeaders;
-use App\Middleware\RequestLogger;
-use App\Controllers\HomeController;
 
 Config::boot();
 
@@ -99,11 +100,11 @@ set_exception_handler(function (\Throwable $e): void {
 // 4. Secure Session Initialisation
 // -----------------------------------------------------------------------
 if (session_status() === PHP_SESSION_NONE) {
-    ini_set('session.use_strict_mode',  '1');
+    ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    ini_set('session.cookie_httponly',  '1');
-    ini_set('session.cookie_samesite',  'Strict');
-    ini_set('session.gc_maxlifetime',  (string) Config::getInt('SESSION_LIFETIME', 7200));
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Strict');
+    ini_set('session.gc_maxlifetime', (string) Config::getInt('SESSION_LIFETIME', 7200));
 
     session_set_cookie_params([
         'lifetime' => 0,

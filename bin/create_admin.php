@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 App\Services\Config::boot();
@@ -42,5 +44,5 @@ if ($existing) {
 
 echo "  Email    : {$email}" . PHP_EOL;
 echo "  Password : {$pass}" . PHP_EOL;
-echo "  Role ID  : 3 (admin)" . PHP_EOL;
-echo "  Active   : yes" . PHP_EOL;
+echo '  Role ID  : 3 (admin)' . PHP_EOL;
+echo '  Active   : yes' . PHP_EOL;

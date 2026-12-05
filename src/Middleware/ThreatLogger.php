@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middleware;
 
 use App\Services\Config;
@@ -32,7 +34,7 @@ final class ThreatLogger
         $logDir = dirname(__DIR__, 2) . '/' . Config::get('LOG_PATH', 'logs');
 
         if (!is_dir($logDir)) {
-            mkdir($logDir, 0755, true);
+            mkdir($logDir, 0o755, true);
         }
 
         $timestamp = date('c'); // ISO 8601

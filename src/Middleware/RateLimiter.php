@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middleware;
 
 use App\Services\Config;
@@ -38,7 +40,7 @@ final class RateLimiter
         int     $windowSeconds = 60,
         ?string $identifier = null,
     ): bool {
-        $identifier = $identifier ?? ConfigRouter::getClientIp();
+        $identifier ??= ConfigRouter::getClientIp();
         $key        = "rate_limit:{$action}:{$identifier}";
 
         $attempts = self::getAttempts($key, $windowSeconds);
@@ -60,7 +62,8 @@ final class RateLimiter
                     'action'   => $action,
                     'attempts' => $attempts,
                 ]);
-            } catch (\Throwable) {}
+            } catch (\Throwable) {
+            }
 
             return false;
         }
@@ -98,7 +101,7 @@ final class RateLimiter
     private static function sendRateLimitHeaders(int $limit, int $remaining, int $reset): void
     {
         header("X-RateLimit-Limit: {$limit}");
-        header("X-RateLimit-Remaining: " . max(0, $remaining));
+        header('X-RateLimit-Remaining: ' . max(0, $remaining));
         header("Retry-After: {$reset}");
     }
 
@@ -158,7 +161,7 @@ final class RateLimiter
         $now  = time();
 
         // Filter to only entries within the window.
-        $data = array_filter($data, fn(int $ts) => ($now - $ts) < $window);
+        $data = array_filter($data, fn (int $ts) => ($now - $ts) < $window);
 
         return count($data);
     }
@@ -170,7 +173,7 @@ final class RateLimiter
         $data[] = $now;
 
         // Prune old entries.
-        $data = array_filter($data, fn(int $ts) => ($now - $ts) < $window);
+        $data = array_filter($data, fn (int $ts) => ($now - $ts) < $window);
 
         self::writeFileStore($key, array_values($data));
     }
@@ -179,7 +182,7 @@ final class RateLimiter
     {
         $dir  = dirname(__DIR__, 2) . '/storage/cache/rate_limits';
         if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+            mkdir($dir, 0o755, true);
         }
         return $dir . '/' . md5($key) . '.json';
     }

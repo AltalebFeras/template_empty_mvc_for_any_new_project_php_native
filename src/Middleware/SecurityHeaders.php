@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Middleware;
 
 use App\Services\Config;
@@ -64,7 +66,7 @@ final class SecurityHeaders
 
         // Only upgrade insecure requests if the request is served over HTTPS
         if (ConfigRouter::isHttps()) {
-            $cspDirectives[] = "upgrade-insecure-requests";
+            $cspDirectives[] = 'upgrade-insecure-requests';
         }
 
         header('Content-Security-Policy: ' . implode('; ', $cspDirectives));

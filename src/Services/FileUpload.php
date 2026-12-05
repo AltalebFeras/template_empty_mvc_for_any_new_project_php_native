@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use RuntimeException;
@@ -48,7 +50,7 @@ final class FileUpload
         $this->storagePath = dirname(__DIR__, 2) . '/' . Config::get('STORAGE_PATH', 'storage') . '/uploads';
 
         if (!is_dir($this->storagePath)) {
-            mkdir($this->storagePath, 0755, true);
+            mkdir($this->storagePath, 0o755, true);
         }
     }
 

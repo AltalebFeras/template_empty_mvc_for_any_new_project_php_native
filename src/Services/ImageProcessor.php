@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services;
+declare(strict_types=1);
 
-use RuntimeException;
+namespace App\Services;
 
 /**
  * Image & Media Processing Safety.
@@ -121,7 +121,7 @@ final class ImageProcessor
 
         imagecopyresampled($thumb, $source, 0, 0, 0, 0, $newW, $newH, $origWidth, $origHeight);
 
-        $destPath = $destPath ?? self::thumbPath($sourcePath);
+        $destPath ??= self::thumbPath($sourcePath);
         $ext      = strtolower(pathinfo($destPath, PATHINFO_EXTENSION));
 
         $result = match ($ext) {

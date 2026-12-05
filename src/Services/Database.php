@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use PDO;
@@ -105,6 +107,10 @@ final class Database
     }
 
     // Prevent instantiation, cloning, and unserialization.
-    private function __construct() {}
-    private function __clone() {}
+    private function __construct()
+    {
+    }
+    private function __clone()
+    {
+    }
 }
