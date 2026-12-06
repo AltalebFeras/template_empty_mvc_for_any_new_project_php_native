@@ -110,6 +110,18 @@ CREATE TABLE `_migrations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
+-- Rate Limits
+-- --------------------------------------------------------
+
+CREATE TABLE `rate_limits` (
+  `key_hash` char(64) NOT NULL,
+  `hits` int(10) unsigned NOT NULL DEFAULT 0,
+  `expires_at` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`key_hash`),
+  KEY `idx_rate_limits_expires` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
 -- Default Seeds
 -- --------------------------------------------------------
 
@@ -121,7 +133,8 @@ INSERT INTO `roles` (`role_id`, `name`, `description`, `created_at`) VALUES
 INSERT INTO `_migrations` (`migration`, `applied_at`) VALUES
 ('2024_001_create_users_table', NOW()),
 ('2024_002_create_roles_permissions_tables', NOW()),
-('2024_003_create_jobs_table', NOW());
+('2024_003_create_jobs_table', NOW()),
+('2024_004_create_rate_limits_table', NOW());
 
 COMMIT;
 

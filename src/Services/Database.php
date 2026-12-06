@@ -99,6 +99,14 @@ final class Database
     }
 
     /**
+     * Replaces the shared connection (used by tests to inject SQLite).
+     */
+    public static function setInstance(PDO $pdo): void
+    {
+        self::$instance = $pdo;
+    }
+
+    /**
      * Resets the singleton (useful for testing).
      */
     public static function reset(): void
