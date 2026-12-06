@@ -73,7 +73,7 @@ The `PasswordHasher` service uses **Argon2id** — the recommended algorithm by 
 
 | Parameter | Value | Purpose |
 |-----------|-------|---------|
-| `memory_cost` | 65,536 KiB (64 MB) | Forces each hash to use 64 MB of RAM |
+| `memory_cost` | 19,456 KiB (19 MB) | Forces each hash to use 19 MB of RAM |
 | `time_cost` | 4 iterations | Number of passes over memory |
 | `threads` | 2 | Degree of parallelism |
 
@@ -86,7 +86,7 @@ use App\Services\PasswordHasher;
 
 // Hash a password
 $hash = PasswordHasher::hash('MyP@ssw0rd!');
-// Output: "$argon2id$v=19$m=65536,t=4,p=2$..."
+// Output: "$argon2id$v=19$m=19456,t=2,p=1$..."
 
 // Verify a password
 $valid = PasswordHasher::verify('MyP@ssw0rd!', $hash);

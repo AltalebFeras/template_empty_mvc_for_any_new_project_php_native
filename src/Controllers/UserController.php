@@ -67,7 +67,11 @@ class UserController extends AbstractController
         $repo = new UserRepository();
         $user = $repo->findByEmail($_POST['email']);
 
-        if (!$user || !PasswordHasher::verify($_POST['password'], $user->getPassword())) {
+        // Always run one hash verification so response time does not reveal whether the email exists.
+        $storedHash = $user ? $user->getPassword() : PasswordHasher::DUMMY_HASH;
+        $passwordOk = PasswordHasher::verify($_POST['password'], $storedHash);
+
+        if (!$user || !$passwordOk) {
             Logger::channel('security')->warning('Failed login attempt', [
                 'email' => $_POST['email'],
                 'ip'    => $_SERVER['REMOTE_ADDR'] ?? '',

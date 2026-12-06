@@ -67,7 +67,7 @@ parameters:
 Run static analysis:
 
 ```bash
-composer analyse
+composer stan
 # or
 vendor/bin/phpstan analyse src/ --level=6
 ```

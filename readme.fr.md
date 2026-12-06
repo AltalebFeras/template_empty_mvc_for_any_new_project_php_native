@@ -1,182 +1,95 @@
-﻿# Template MVC Vide pour Tout Nouveau Projet (PHP Natif)
+# Template MVC vide (PHP natif)
 
-> **Framework MVC PHP**  
-> Créé par [Feras Altaleb](https://github.com/AltalebFeras) — à des fins éducatives uniquement.
+Un template MVC petit, sécurisé et peu de dépendances, pour des applications PHP simples.
+Pour les projets complexes, utilisez Symfony.
 
----
+## Fonctionnalités
 
-Un framework MVC léger et extensible, construit en PHP natif, pour vous aider à démarrer rapidement et efficacement vos applications web.
+- Routage par attributs `#[Route]` sur les méthodes des contrôleurs (découverte par Reflection)
+- Singleton PDO en mode d'erreur strict, et un `AbstractRepository` simple
+- Migrations (`up` / `down` / `status`) suivies dans la table `_migrations`
+- Connexion par session, hachage Argon2id avec rehash transparent
+- Jetons CSRF, en-têtes de sécurité (CSP, HSTS, frame, referrer), limitation de débit (en base de données)
+- Vérification de rôle (`currentRole()` / `hasAnyRole()`) et Cloudflare Turnstile optionnel
+- Helper de chiffrement AES-256-GCM
+- Journalisation structurée (Monolog), e-mails SMTP (PHPMailer), validation des entrées
 
-> **Nécessite PHP 8.0+** (utilise les attributs PHP natifs pour le routage).
+## Prérequis
 
----
+| Prérequis | Version |
+|-----------|---------|
+| PHP | >= 8.4 |
+| Composer | >= 2.0 |
+| MySQL / MariaDB | 8.0+ / 10.6+ |
 
-## 🚀 Fonctionnalités
+Extensions requises : `pdo_mysql`, `openssl`, `mbstring`, `curl`, `json`, `session`, `fileinfo`.
 
-- **Architecture MVC** — Séparation claire des responsabilités grâce au modèle Model-View-Controller.
-- **Routage par attributs** — Attributs `#[Route]` à la Symfony déclarés directement sur les méthodes des contrôleurs. Aucun fichier de routes centralisé n'est nécessaire.
-- **Abstraction de base de données** — Interactions faciles avec la base de données via PDO et un `AbstractRepository` intégré.
-- **Sécurité** — Protection contre le vol de session, usurpation de méthode HTTP, détection HTTPS et résolution d'IP réelle.
-- **Extensible** — Ajoutez un nouveau contrôleur avec des attributs `#[Route]` : les routes sont découvertes automatiquement par Reflection.
-- **Léger** — Dépendances minimales pour des performances optimales.
-
----
-
-## 🛠️ Bien démarrer
-
-### 1. Cloner le dépôt
-
-```bash
-git clone https://github.com/AltalebFeras/template_empty_mvc_for_any_new_project_php_native.git
-```
-
-### 2. Installer les dépendances
+## Installation
 
 ```bash
 composer install
+cp .env.example .env        # puis renseignez DB_*, APP_KEY et les paramètres mail
+php bin/migrate.php up
+php bin/create_admin.php    # optionnel : créer un utilisateur admin
 ```
 
-### 3. Configurer votre environnement
+Pointez la racine de votre serveur web vers `public/`.
 
-- Copiez `config_example.php` et renommez-le en `config.php`.
-- Mettez à jour les paramètres selon votre environnement (développement ou production) :
-  - Configurez votre **connexion à la base de données** dans `config.php`.
-  - Définissez votre **URL de base** (`HOME_URL`) dans `config.php`.
-  - Configurez les **paramètres de messagerie** dans `config.php`.
-  - Définissez votre **fuseau horaire** dans `src/init.php`.
+## Commandes
 
-### 4. Définir vos routes
+```bash
+composer test               # PHPUnit
+composer stan               # PHPStan
+php bin/migrate.php up      # appliquer les migrations
+php bin/migrate.php down    # annuler la dernière migration
+php bin/migrate.php status  # état des migrations
+```
 
-Les routes sont définies avec l'attribut `#[Route]` directement au-dessus de chaque méthode de contrôleur — aucun fichier de routes centralisé n'est requis.
+## Parcours d'une requête
+
+1. `public/index.php` charge `src/init.php` (configuration, gestion des erreurs, session, en-têtes de sécurité).
+2. `src/Services/router.php` trouve la méthode `#[Route]` correspondante.
+3. Le CSRF est vérifié sur les méthodes non sûres.
+4. Si `authRequired: true`, l'utilisateur doit être connecté.
+5. Si `roles: [...]` est défini, le rôle courant doit figurer dans la liste.
+6. La méthode du contrôleur s'exécute et renvoie une vue ou du JSON.
+
+## Autorisation
+
+Les rôles sont stockés sur l'utilisateur (`users.role_id` → `roles`). `App\Services\Authorization` fournit :
 
 ```php
-use src\Services\Route;
+use App\Services\Authorization;
 
-class UserController
-{
-    // Page publique — GET uniquement
-    #[Route('/login', methods: ['GET'])]
-    public function afficherFormulaireLogin(): void
-    {
-        // afficher la vue de connexion
-    }
-
-    // Soumission du formulaire — POST uniquement
-    #[Route('/login', methods: ['POST'])]
-    public function traiterLogin(): void
-    {
-        // traiter les identifiants
-    }
-
-    // Page protégée — nécessite une session active
-    #[Route('/dashboard', methods: ['GET'], authRequired: true)]
-    public function afficherDashboard(): void
-    {
-        // afficher le tableau de bord
-    }
-}
+Authorization::currentRole();                 // ex. 'admin' ou null
+Authorization::hasAnyRole(['admin', 'editor']);
 ```
 
-**Paramètres de `#[Route]` :**
+La comparaison de rôle est exacte. Il n'y a ni hiérarchie de rôles ni table de permissions.
 
-| Paramètre | Type | Défaut | Description |
-|---|---|---|---|
-| `$path` | `string` | *(requis)* | Chemin URL à correspondre (ex. `'/login'`) |
-| `$methods` | `string\|array` | `['GET']` | Méthodes HTTP autorisées |
-| `$name` | `string` | `''` | Nom de route optionnel |
-| `$authRequired` | `bool` | `false` | Redirige vers `/login` si non authentifié |
+## Notes de sécurité
 
-> Le routeur découvre automatiquement toutes les classes dans `src/Controllers/` — créez simplement un nouveau contrôleur et ajoutez des attributs `#[Route]`.
+- Définissez `APP_DEBUG=false` en production.
+- L'IP client vient de `REMOTE_ADDR`. Derrière un reverse proxy, faites en sorte que le proxy renseigne `REMOTE_ADDR` (par exemple avec `mod_remoteip` ou `realip` pour nginx). `X-Forwarded-For` est volontairement ignoré.
+- Changez `APP_KEY`, les mots de passe de base de données et les clés Turnstile s'ils ont déjà été exposés.
+- Le hachage utilise Argon2id avec les paramètres minimaux OWASP (19 MiB, 2 itérations, 1 voie). Les hachages existants sont mis à jour à la prochaine connexion réussie.
 
-### 5. Usurpation de méthode HTTP dans les formulaires
+Voir [docs/README.md](docs/README.md) pour la documentation détaillée.
 
-Les formulaires HTML ne supportent que `GET` et `POST`. Pour envoyer `PUT`, `PATCH` ou `DELETE`, ajoutez un champ caché :
-
-```html
-<form method="POST" action="/ressource/1">
-    <input type="hidden" name="_method" value="DELETE">
-    ...
-</form>
-```
-
-`ConfigRouter::getMethod()` résoudra automatiquement la méthode effective.
-
-### 6. Lancer l'application
-
-Accédez à votre application dans le navigateur :
+## Structure du projet
 
 ```
-http://localhost/chemin-vers-votre-projet/public
-```
-
----
-
-## 📁 Structure du répertoire
-
-```
-public/                   # Racine web — pointez votre serveur / virtual host ici
-│   index.php             # Point d'entrée unique
-│   .htaccess             # Réécriture d'URL (Apache)
-└── assets/               # CSS, JS, images
-
+bin/            CLI : migrate.php, create_admin.php
+public/         Racine web (index.php, assets, .htaccess)
 src/
-├── init.php              # Amorçage : session, autoloader, config, routeur
-├── Abstracts/
-│   ├── AbstractController.php   # Helpers render() et redirect()
-│   └── AbstractRepository.php  # Helpers CRUD (getAll, getById, create, …)
-├── Controllers/          # Vos contrôleurs — ajoutez les attributs #[Route] ici
-├── Entities/             # Classes d'entités PHP simples (hydrées via le trait Hydration)
-├── Migrations/           # Fichiers SQL de migration
-├── Repositories/         # Classes de dépôts étendant AbstractRepository
-├── Services/
-│   ├── Route.php         # Définition de l'attribut PHP #[Route]
-│   ├── router.php        # Découverte et dispatch des routes via Reflection
-│   ├── ConfigRouter.php  # Utilitaires HTTP : getMethod, redirect, isAjax, getClientIp…
-│   ├── Database.php      # Wrapper de connexion PDO
-│   ├── Encrypt_decrypt.php
-│   ├── Hydration.php     # Trait pour l'hydratation automatique des entités
-│   ├── Mail.php          # Wrapper PHPMailer
-│   └── Validator.php
-└── Views/                # Templates de vues PHP
+  Controllers/  HomeController, UserController, HealthController, FileController
+  Entities/     User
+  Repositories/ UserRepository
+  Abstracts/    AbstractController, AbstractRepository
+  Middleware/   SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
+  Migrations/   Fichiers de migration et dumps SQL
+  Services/     Router, Route, Authorization, Csrf, Database, Config, Mail, ...
+  Views/        Modèles PHP
+tests/          Tests PHPUnit
+docs/           Documentation
 ```
-
----
-
-## 🔒 Utilitaires de sécurité (`ConfigRouter`)
-
-| Méthode | Description |
-|---|---|
-| `ConfigRouter::getMethod()` | Retourne la méthode HTTP réelle, avec support de l'usurpation `PUT`/`PATCH`/`DELETE` via le champ `_method` |
-| `ConfigRouter::checkOriginConnection()` | Valide l'IP et le user-agent de la session pour détecter le vol de session — retourne `false` en cas d'anomalie |
-| `ConfigRouter::redirect($url, $code)` | Redirection sécurisée avec code HTTP (302 par défaut) |
-| `ConfigRouter::isAjax()` | Détecte les requêtes `XMLHttpRequest` / `fetch` |
-| `ConfigRouter::isHttps()` | Retourne `true` si la connexion est en HTTPS |
-| `ConfigRouter::getClientIp()` | Résout l'IP réelle du client (compatible proxy, validée) |
-
----
-
-## 🧰 Bonnes pratiques
-
-- Utilisez `$authRequired: true` sur les routes nécessitant un utilisateur connecté.
-- N'exposez jamais le dossier `src/` — seul `public/` doit être la racine web.
-- Stockez les mots de passe avec `password_hash()` / `password_verify()`.
-- Validez et assainissez toutes les entrées utilisateur au niveau du contrôleur.
-- Testez soigneusement votre application avant de la déployer en production.
-
----
-
-## 🤝 Contribuer
-
-Les contributions sont les bienvenues !  
-Si vous avez des suggestions d'amélioration ou de nouvelles fonctionnalités, veuillez [ouvrir une issue](https://github.com/AltalebFeras/template_empty_mvc_for_any_new_project_php_native/issues) ou soumettre une pull request.
-
----
-
-## 👤 Auteur
-
-**Feras Altaleb**  
-[GitHub](https://github.com/AltalebFeras)
-
----
-
-## ⭐️ Amusez-vous à créer des applications web incroyables avec ce framework MVC simple !

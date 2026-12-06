@@ -12,9 +12,7 @@ declare(strict_types=1);
  *   1. CSRF validation (non-safe methods)
  *   2. Authentication guard (if authRequired)
  *   3. RBAC role check (if roles specified)
- *   4. ABAC permission check (if permissions specified)
- *   5. Rate limiting (if route is rate-limited)
- *   6. Controller method invocation
+ *   4. Controller method invocation
  */
 
 use App\Controllers\HomeController;
@@ -103,25 +101,6 @@ foreach (glob($controllerDir . '/*.php') as $file) {
                     } catch (\Throwable) {
                     }
                     new HomeController()->page403();
-                }
-            }
-
-            // --- ABAC Permission Check ---
-            if (!empty($routeAttr->permissions)) {
-                foreach ($routeAttr->permissions as $perm) {
-                    if (!Authorization::can($perm)) {
-                        http_response_code(403);
-                        try {
-                            \App\Services\Logger::channel('security')->warning('Permission denied', [
-                                'ip'         => ConfigRouter::getClientIp(),
-                                'path'       => $route,
-                                'permission' => $perm,
-                                'user_role'  => Authorization::currentRole(),
-                            ]);
-                        } catch (\Throwable) {
-                        }
-                        new HomeController()->page403();
-                    }
                 }
             }
 

@@ -247,8 +247,8 @@ php bin/migrate.php status   # Show migration status
 | File | Tables Created |
 |------|---------------|
 | `2024_001_create_users_table.php` | `users` |
-| `2024_002_create_roles_permissions_tables.php` | `roles`, `permissions`, `role_permissions` + FK on `users` |
-| `2024_003_create_jobs_table.php` | `jobs` |
+| `2024_002_create_roles_permissions_tables.php` | `roles`, `permissions`, `role_permissions` + FK on `users` (`permissions` tables dropped by 005) |
+| `2024_005_drop_unused_tables.php` | Drops `jobs`, `role_permissions`, `permissions` |
 
 ---
 

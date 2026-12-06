@@ -1,14 +1,14 @@
 # API Development
 
-This document covers building JSON APIs: response formatting, CORS, and rate limiting.
+This document covers building JSON endpoints: response format and rate limiting.
 
-**Source files:** `src/Services/ApiResponse.php`, `src/Middleware/Cors.php`, `src/Middleware/RateLimiter.php`
+**Source files:** `src/Services/ApiResponse.php`, `src/Middleware/RateLimiter.php`
 
 ---
 
 ## ApiResponse
 
-All API responses use a consistent JSON structure:
+All responses share one JSON structure:
 
 ```json
 {
@@ -19,216 +19,82 @@ All API responses use a consistent JSON structure:
 }
 ```
 
-### Success Responses
+### Success
 
 ```php
 use App\Services\ApiResponse;
 
-// 200 OK
-ApiResponse::success(['user' => $userData]);
-
-// 200 with metadata
-ApiResponse::success($items, ['total' => 150]);
-
-// 201 Created
-ApiResponse::created(['id' => $newId, 'name' => 'New Item']);
-
-// 204 No Content
-ApiResponse::noContent();
+ApiResponse::success(['user' => $userData]);          // 200
+ApiResponse::success($items, ['total' => 150]);       // 200 with meta
+ApiResponse::created(['id' => $newId]);               // 201
+ApiResponse::noContent();                             // 204
 ```
 
-### Error Responses
+### Errors
 
 ```php
-// 400 Bad Request (default)
-ApiResponse::error(['Invalid input.']);
-
-// 422 Unprocessable Entity (validation errors)
-ApiResponse::error(['email' => 'Email is required.', 'name' => 'Name is too short.'], 422);
-
-// 404 Not Found
+ApiResponse::error(['Invalid input.']);                                  // 400 (default)
+ApiResponse::error(['email' => 'Email is required.'], 422);              // validation errors
 ApiResponse::error(['Resource not found.'], 404);
-
-// 500 Internal Server Error
-ApiResponse::error(['An unexpected error occurred.'], 500);
 ```
 
-### Paginated Responses
+### Pagination
 
 ```php
-$items   = $repo->getPage($page, $perPage);
-$total   = $repo->count();
-
 ApiResponse::paginated($items, $total, $page, $perPage);
 ```
 
-Output:
-```json
-{
-    "status": "success",
-    "data": [ ... ],
-    "errors": null,
-    "meta": {
-        "pagination": {
-            "total": 150,
-            "per_page": 20,
-            "current_page": 3,
-            "last_page": 8
-        }
-    }
-}
-```
+`meta.pagination` contains `total`, `per_page`, `current_page`, and `last_page`.
 
-### Response Headers
-
-All `ApiResponse` methods automatically set:
-- `Content-Type: application/json; charset=utf-8`
-- `Cache-Control: no-store, no-cache, must-revalidate`
-
----
-
-## CORS Middleware
-
-### Basic Usage
-
-Call in `init.php` or at the start of your API controller:
-
-```php
-use App\Middleware\Cors;
-
-Cors::handle();
-```
-
-### Configuration
-
-```php
-Cors::handle(
-    allowedOrigins: ['https://frontend.example.com', 'https://admin.example.com'],
-    allowedMethods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
-    allowCredentials: true,
-    maxAge: 86400,     // Cache preflight for 24 hours
-);
-```
-
-### Default Behavior
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `allowedOrigins` | `[Config::baseUrl()]` | Same-origin only |
-| `allowedMethods` | `GET, POST, PUT, PATCH, DELETE, OPTIONS` | All standard methods |
-| `allowedHeaders` | `Content-Type, Authorization, X-CSRF-Token, X-Requested-With` | Common headers |
-| `allowCredentials` | `true` | Allow cookies/auth headers |
-| `maxAge` | `86400` | 24-hour preflight cache |
-
-### Preflight Handling
-
-When a browser sends an `OPTIONS` request (preflight), CORS middleware:
-1. Checks if the `Origin` header matches an allowed origin.
-2. Sets all CORS headers.
-3. Returns `204 No Content` and exits.
-
-If the origin is not allowed, returns `403 Forbidden`.
+All `ApiResponse` methods send `Content-Type: application/json; charset=utf-8` and `Cache-Control: no-store, no-cache, must-revalidate`. Each method ends the request.
 
 ---
 
 ## Rate Limiting
 
-### Checking Rate Limits
+Limits are stored in the `rate_limits` table, so they work on any shared host with no extra services.
 
 ```php
 use App\Middleware\RateLimiter;
 
-// Returns true if allowed, false if rate-limited
-$allowed = RateLimiter::check('api', 60, 60);  // 60 requests per 60 seconds
-
-if (!$allowed) {
+// Returns false when the limit is exceeded
+if (!RateLimiter::check('api', 60, 60)) {
     ApiResponse::error(['Too many requests.'], 429);
 }
+
+// Or send 429 and stop automatically
+RateLimiter::enforce('login', 5, 60);   // 5 attempts per 60 seconds
 ```
 
-### Enforcing Rate Limits
+Arguments: `action`, `maxAttempts` (default 60), `windowSeconds` (default 60), and an optional `identifier`. The identifier defaults to the client IP from `ConfigRouter::getClientIp()`.
+
+Per-user limit:
 
 ```php
-// Automatically returns 429 and exits if exceeded
-RateLimiter::enforce('login', 5, 60);  // 5 attempts per 60 seconds
+RateLimiter::enforce('api', 100, 60, 'user:' . $_SESSION['user_id']);
 ```
 
-### Response Headers
-
-Rate limit headers are sent automatically:
-
-```
-X-RateLimit-Limit: 60
-X-RateLimit-Remaining: 45
-Retry-After: 60
-```
-
-### Storage Backends
-
-| Backend | Priority | When Used |
-|---------|----------|-----------|
-| Redis (Predis) | Primary | When Redis is available and connected |
-| File-based | Fallback | When Redis is unavailable |
-
-The algorithm used is **sliding window** via Redis sorted sets or timestamped file entries.
-
-### Configuration via .env
-
-```env
-RATE_LIMIT_LOGIN=5       # Max login attempts
-RATE_LIMIT_API=60        # Max API requests
-RATE_LIMIT_WINDOW=60     # Window size in seconds
-```
-
-### Per-User Rate Limiting
-
-By default, rate limiting is keyed by client IP. To rate-limit per-user:
-
-```php
-RateLimiter::enforce('api', 100, 60, identifier: 'user:' . $_SESSION['user_id']);
-```
+Every request counts, including rejected ones. Rate-limit responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `Retry-After`.
 
 ---
 
-## Building an API Controller
-
-### Example: Products API
+## Example: JSON Endpoint
 
 ```php
 namespace App\Controllers;
 
 use App\Abstracts\AbstractController;
-use App\Middleware\Cors;
 use App\Middleware\RateLimiter;
 use App\Services\ApiResponse;
-use App\Services\Authorization;
 use App\Services\Route;
 use App\Services\Validator;
 
 class ProductApiController extends AbstractController
 {
-    #[Route('/api/products', methods: ['GET'])]
-    public function index(): void
-    {
-        Cors::handle();
-        RateLimiter::enforce('api', 60, 60);
-
-        $repo = new \App\Repositories\ProductRepository();
-        $page    = max(1, (int) ($_GET['page'] ?? 1));
-        $perPage = min(100, max(1, (int) ($_GET['per_page'] ?? 20)));
-
-        // Use streaming for large datasets
-        $items = $repo->getAll(); // or custom paginated query
-        $total = $repo->count();
-
-        ApiResponse::paginated($items, $total, $page, $perPage);
-    }
-
-    #[Route('/api/products', methods: ['POST'], authRequired: true, permissions: ['products.write'])]
+    #[Route('/api/products', methods: ['POST'], authRequired: true, roles: ['admin'])]
     public function store(): void
     {
-        Cors::handle();
+        RateLimiter::enforce('api', 30, 60);
 
         $input = json_decode(file_get_contents('php://input'), true) ?? [];
 
@@ -241,38 +107,18 @@ class ProductApiController extends AbstractController
             ApiResponse::error($errors, 422);
         }
 
-        $repo = new \App\Repositories\ProductRepository();
-        $repo->create([
-            'name'    => $input['name'],
-            'price'   => (int) $input['price'],
-            'user_id' => $_SESSION['user_id'],
-        ]);
-
-        ApiResponse::created(['id' => $repo->getLastInsertId()]);
-    }
-
-    #[Route('/api/products', methods: ['DELETE'], authRequired: true)]
-    public function destroy(): void
-    {
-        $id = (int) ($_GET['id'] ?? 0);
-        $repo = new \App\Repositories\ProductRepository();
-
-        if (!$repo->isOwnedBy($id, $_SESSION['user_id']) && !Authorization::hasRole('admin')) {
-            ApiResponse::error(['Forbidden'], 403);
-        }
-
-        $repo->deleteById($id);
-        ApiResponse::noContent();
+        // Save the record, then:
+        ApiResponse::created(['name' => $input['name']]);
     }
 }
 ```
 
-### AJAX CSRF Integration
+### JavaScript Requests
+
+POST requests need the CSRF token. Send it in the `X-CSRF-Token` header:
 
 ```javascript
-// Read CSRF token from a meta tag or hidden input
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
-    || document.querySelector('input[name="_csrf_token"]')?.value;
+const csrfToken = document.querySelector('input[name="_csrf_token"]')?.value;
 
 fetch('/api/products', {
     method: 'POST',
@@ -284,3 +130,11 @@ fetch('/api/products', {
     body: JSON.stringify({ name: 'New Product', price: 1999 }),
 });
 ```
+
+Check the CSRF validation in `src/Services/router.php` for the exact header names it accepts before relying on this.
+
+---
+
+## Cross-Origin Requests
+
+This template does not include a CORS middleware. If a separate frontend needs to call the API from another origin, add the headers in your own controller, or use Symfony for API-heavy projects.

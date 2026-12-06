@@ -29,5 +29,3 @@ Thumbs.db
 
 # PHPStan
 phpstan-baseline.neon
-# PHP-CS-Fixer
-.php-cs-fixer.cache

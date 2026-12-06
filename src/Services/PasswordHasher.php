@@ -20,18 +20,24 @@ use RuntimeException;
 final class PasswordHasher
 {
     /**
-     * Cost parameters — these should be tuned to your server's capability.
-     * The goal is ~0.5–1 second per hash on production hardware.
+     * Cost parameters — tuned to the OWASP recommended minimum for Argon2id
+     * (19 MiB memory, 2 iterations, 1 lane). Roughly 30 ms per hash on a modern CPU.
      *
-     * - memory_cost: KiB of memory to use (64 MB)
-     * - time_cost:   number of iterations (4)
-     * - threads:     degree of parallelism (2)
+     * - memory_cost: KiB of memory to use (19 MiB)
+     * - time_cost:   number of iterations (2)
+     * - threads:     degree of parallelism (1)
      */
     private const OPTIONS = [
-        'memory_cost' => 65536,  // 64 MB
-        'time_cost'   => 4,
-        'threads'     => 2,
+        'memory_cost' => 19456,  // 19 MiB
+        'time_cost'   => 2,
+        'threads'     => 1,
     ];
+
+    /**
+     * Dummy hash with the same cost as OPTIONS. Verifying against it keeps login timing
+     * the same whether or not the email exists, which prevents user enumeration.
+     */
+    public const DUMMY_HASH = '$argon2id$v=19$m=19456,t=2,p=1$MlBINkFQRkN1bjhVMW1FWA$hik/e2TUrMUDMozwwhgAnsempqo2HVt38PESOYdlKoY';
 
     /**
      * Hashes a plaintext password using Argon2id.

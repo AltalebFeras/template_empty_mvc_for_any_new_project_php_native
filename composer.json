@@ -22,8 +22,6 @@
         "monolog/monolog": "^3.0"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95",
-        "phpro/grumphp": "^2.0",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^12.1"
@@ -31,19 +29,11 @@
     "scripts": {
         "test": "phpunit --colors=always",
         "stan": "phpstan analyse --memory-limit=512M",
-        "lint": "php-cs-fixer fix --dry-run --diff",
-        "fix": "php-cs-fixer fix",
-        "check": ["@fix", "@stan", "@test"],
-        "commit": "git add -A && git commit -m",
         "migrate": "php bin/migrate.php up",
         "migrate:down": "php bin/migrate.php down",
-        "migrate:status": "php bin/migrate.php status",
-        "worker": "php bin/worker.php"
+        "migrate:status": "php bin/migrate.php status"
     },
     "config": {
-        "allow-plugins": {
-            "phpro/grumphp": true
-        },
         "optimize-autoloader": true,
         "sort-packages": true
     }

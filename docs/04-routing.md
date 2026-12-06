@@ -65,29 +65,16 @@ public function editorPanel(): void { ... }
 
 The `roles` parameter accepts an array. The user needs **any one** of the listed roles.
 
-### Permission-Restricted Routes (ABAC)
-
-```php
-#[Route('/posts/create', methods: ['POST'], permissions: ['posts.write'])]
-public function createPost(): void { ... }
-
-#[Route('/users/delete', methods: ['DELETE'], permissions: ['users.delete', 'admin.access'])]
-public function deleteUser(): void { ... }
-```
-
-The `permissions` parameter accepts an array. The user needs **all** listed permissions.
-
 ### Combining Guards
 
 ```php
-#[Route('/admin/users', methods: ['DELETE'], authRequired: true, roles: ['admin'], permissions: ['users.delete'])]
+#[Route('/admin/users', methods: ['DELETE'], authRequired: true, roles: ['admin'])]
 public function deleteUser(): void { ... }
 ```
 
 Guards are checked in this order:
 1. Authentication (is the user logged in?)
-2. Role check (does the user have the required role?)
-3. Permission check (does the user have all required permissions?)
+2. Role check (does the user have one of the required roles?)
 
 ---
 
@@ -100,7 +87,6 @@ Guards are checked in this order:
 | `$name` | `string` | `''` | Optional route name (for future URL generation) |
 | `$authRequired` | `bool` | `false` | Require authenticated session |
 | `$roles` | `array` | `[]` | Required roles (any match) |
-| `$permissions` | `array` | `[]` | Required permissions (all must match) |
 
 ---
 
@@ -111,7 +97,7 @@ The `router.php` file:
 1. Scans all PHP files in `src/Controllers/`.
 2. Uses `ReflectionClass` and `ReflectionMethod` to find `#[Route]` attributes.
 3. Instantiates each `Route` attribute and compares its `path` and `methods` against the current request.
-4. On match, runs the middleware pipeline (CSRF → Auth → RBAC → ABAC).
+4. On match, runs the middleware pipeline (CSRF → Auth → RBAC).
 5. Invokes the controller method.
 6. If no route matches, calls `HomeController::page404()`.
 
@@ -166,7 +152,7 @@ The `ConfigRouter::getMethod()` method checks for `$_POST['_method']` and overri
 | `redirect($url, $code)` | `never` | Sends a redirect response and exits |
 | `isAjax()` | `bool` | True if `X-Requested-With: XMLHttpRequest` |
 | `isHttps()` | `bool` | True if the request is over HTTPS |
-| `getClientIp()` | `string` | Real client IP (proxy-aware) |
+| `getClientIp()` | `string` | Client IP from `REMOTE_ADDR` (forwarded headers are ignored) |
 
 ---
 
@@ -191,7 +177,7 @@ class ProductController extends AbstractController
         $this->render('products/list', ['products' => $products]);
     }
 
-    #[Route('/products', methods: ['POST'], authRequired: true, permissions: ['products.write'])]
+    #[Route('/products', methods: ['POST'], authRequired: true, roles: ['admin'])]
     public function createProduct(): void
     {
         // Validate, create, redirect...

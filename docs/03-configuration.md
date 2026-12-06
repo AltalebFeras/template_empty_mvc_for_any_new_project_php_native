@@ -74,14 +74,6 @@ These keys **must** be present and non-empty in `.env`:
 | `MAIL_FROM_NAME` | string | `App` | Default sender display name |
 | `MAIL_ADMIN_ADDRESS` | string | *(empty)* | Admin notification email address |
 
-### Redis
-
-| Variable | Type | Default | Description |
-|----------|------|---------|-------------|
-| `REDIS_HOST` | string | `127.0.0.1` | Redis server host |
-| `REDIS_PORT` | int | `6379` | Redis server port |
-| `REDIS_PASSWORD` | string | *(empty)* | Redis authentication password |
-
 ### Cloudflare Turnstile
 
 | Variable | Type | Default | Description |

@@ -37,7 +37,7 @@ The application uses **Argon2id** with the following parameters:
 | Parameter | Value |
 |-----------|-------|
 | Algorithm | Argon2id |
-| Memory Cost | 64 MB (65536 KiB) |
+| Memory Cost | 19 MB (19456 KiB), 2 iterations, 1 thread |
 | Time Cost | 4 iterations |
 | Threads | 2 |
 
@@ -77,7 +77,7 @@ composer audit
 composer update --prefer-stable
 
 # Run static analysis
-composer analyse
+composer stan
 ```
 
 ### Recommended Schedule
@@ -137,20 +137,6 @@ Example Fail2Ban filter (`/etc/fail2ban/filter.d/php-app.conf`):
 [Definition]
 failregex = THREAT type=\S+ ip=<HOST>
 ```
-
----
-
-## File Upload Security
-
-All uploaded files pass through these validation steps:
-
-1. **MIME verification** via `finfo_file()` magic bytes (not user-supplied Content-Type).
-2. **Extension whitelist**: `jpg`, `jpeg`, `png`, `webp`, `gif`, `mp4`, `webm`, `pdf`.
-3. **UUID rename**: all files stored as `{random_hex}.{ext}` — prevents overwrite and execution attacks.
-4. **Storage outside web root**: files stored in `/storage/uploads/`, not `/public/`.
-5. **Image re-encoding**: strips EXIF metadata, embedded PHP, GPS coordinates via GD.
-6. **SVG sanitization**: DOMDocument-based stripping of `<script>`, event handlers, `xlink:href`.
-7. **Dimension & memory limits**: prevents compression bombs.
 
 ---
 

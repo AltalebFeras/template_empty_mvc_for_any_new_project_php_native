@@ -61,6 +61,8 @@ final class Mail
     /**
      * Builds a table-based HTML email that renders consistently across all
      * major email clients, including Outlook (Word rendering engine).
+     *
+     * $subject and $body are plain text. They are HTML-escaped here, and newlines in $body become <br>.
      */
     private function generateTemplate(
         string $siteUrl,
@@ -68,7 +70,11 @@ final class Mail
         string $subject,
         string $body
     ): string {
-        $year = date('Y');
+        $year        = date('Y');
+        $safeSubject = htmlspecialchars($subject, ENT_QUOTES, 'UTF-8');
+        $safeBody    = nl2br(htmlspecialchars($body, ENT_QUOTES, 'UTF-8'));
+        $safeSiteUrl = htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8');
+        $safeLogo    = htmlspecialchars($logoPath, ENT_QUOTES, 'UTF-8');
 
         return <<<HTML
             <!DOCTYPE html>
@@ -77,7 +83,7 @@ final class Mail
                 <meta charset="UTF-8">
                 <meta http-equiv="X-UA-Compatible" content="IE=edge">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>{$subject}</title>
+                <title>{$safeSubject}</title>
             </head>
             <!--[if mso]>
             <xml>
@@ -103,9 +109,9 @@ final class Mail
                                 <tr>
                                     <td align="center" bgcolor="#2A6174"
                                         style="background-color:#2A6174;padding:24px 20px;">
-                                        <a href="{$siteUrl}" target="_blank"
+                                        <a href="{$safeSiteUrl}" target="_blank"
                                            style="display:inline-block;text-decoration:none;">
-                                            <img src="{$logoPath}" alt="Logo"
+                                            <img src="{$safeLogo}" alt="Logo"
                                                  width="120" height="auto"
                                                  style="display:block;border:0;max-width:120px;">
                                         </a>
@@ -124,7 +130,7 @@ final class Mail
                                                    font-weight:bold;
                                                    color:#004f9e;
                                                    line-height:1.3;">
-                                            {$subject}
+                                            {$safeSubject}
                                         </h1>
                                     </td>
                                 </tr>
@@ -141,7 +147,7 @@ final class Mail
                                                   font-size:15px;
                                                   line-height:1.7;
                                                   color:#333333;">
-                                            {$body}
+                                            {$safeBody}
                                         </p>
                                     </td>
                                 </tr>
@@ -217,7 +223,7 @@ final class Mail
      * @param string               $to        Recipient email address.
      * @param string               $toName    Recipient display name.
      * @param string               $subject   Email subject.
-     * @param string               $body      Main body text (plain text or simple HTML paragraph).
+     * @param string               $body      Plain-text body. It is HTML-escaped in the template.
      * @param array<string,string> $headers   Optional extra headers, e.g. ['X-Priority' => '1'].
      *
      * @throws \RuntimeException If sending fails.
@@ -242,7 +248,7 @@ final class Mail
             $this->mail->Subject = $subject;
             $this->mail->Body    = $this->generateTemplate($siteUrl, $logoPath, $subject, $body);
             // Plain-text fallback for clients that don't render HTML.
-            $this->mail->AltBody = strip_tags(str_replace(['<br>', '<br/>'], "\n", $body));
+            $this->mail->AltBody = $body;
 
             foreach ($headers as $key => $value) {
                 $this->mail->addCustomHeader($key, $value);

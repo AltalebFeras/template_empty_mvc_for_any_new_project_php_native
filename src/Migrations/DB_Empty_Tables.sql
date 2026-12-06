@@ -16,11 +16,8 @@ SET time_zone = "+00:00";
 -- Table structure for table `roles`
 -- --------------------------------------------------------
 
-DROP TABLE IF EXISTS `role_permissions`;
-DROP TABLE IF EXISTS `permissions`;
 DROP TABLE IF EXISTS `users`;
 DROP TABLE IF EXISTS `roles`;
-DROP TABLE IF EXISTS `jobs`;
 DROP TABLE IF EXISTS `_migrations`;
 
 CREATE TABLE `roles` (
@@ -30,31 +27,6 @@ CREATE TABLE `roles` (
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`role_id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
--- Table structure for table `permissions`
--- --------------------------------------------------------
-
-CREATE TABLE `permissions` (
-  `permission_id` int UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'e.g. users.read, posts.write',
-  `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`permission_id`),
-  UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
--- Table structure for table `role_permissions`
--- --------------------------------------------------------
-
-CREATE TABLE `role_permissions` (
-  `role_id` int UNSIGNED NOT NULL,
-  `permission_id` int UNSIGNED NOT NULL,
-  PRIMARY KEY (`role_id`,`permission_id`),
-  KEY `permission_id` (`permission_id`),
-  CONSTRAINT `fk_role_permissions_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_role_permissions_permission` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`permission_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -76,25 +48,6 @@ CREATE TABLE `users` (
   KEY `idx_users_email` (`email`),
   KEY `idx_users_role` (`role_id`),
   CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
--- Table structure for table `jobs`
--- --------------------------------------------------------
-
-CREATE TABLE `jobs` (
-  `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT,
-  `type` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `payload` json NOT NULL,
-  `status` enum('pending','processing','completed','failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
-  `attempts` tinyint UNSIGNED NOT NULL DEFAULT '0',
-  `error` text COLLATE utf8mb4_unicode_ci,
-  `run_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `completed_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_jobs_status_run` (`status`,`run_at`),
-  KEY `idx_jobs_type` (`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -133,8 +86,8 @@ INSERT INTO `roles` (`role_id`, `name`, `description`, `created_at`) VALUES
 INSERT INTO `_migrations` (`migration`, `applied_at`) VALUES
 ('2024_001_create_users_table', NOW()),
 ('2024_002_create_roles_permissions_tables', NOW()),
-('2024_003_create_jobs_table', NOW()),
-('2024_004_create_rate_limits_table', NOW());
+('2024_004_create_rate_limits_table', NOW()),
+('2024_005_drop_unused_tables', NOW());
 
 COMMIT;
 

@@ -91,7 +91,7 @@ Container orchestration probes.
 
 | Route | Method | Description |
 |-------|--------|-------------|
-| `GET /health` | `health()` | Returns database + Redis health status (JSON) |
+| `GET /health` | `health()` | Returns database health status (JSON) |
 | `GET /ready` | `ready()` | Returns readiness status (JSON) |
 
 ### FileController
@@ -134,7 +134,7 @@ class ProductController extends AbstractController
         $this->render('products/index', ['products' => $products]);
     }
 
-    #[Route('/products', methods: ['POST'], authRequired: true, permissions: ['products.write'])]
+    #[Route('/products', methods: ['POST'], authRequired: true, roles: ['admin'])]
     public function store(): void
     {
         $errors = \App\Services\Validator::validate($_POST, [
@@ -204,20 +204,20 @@ class ProductRepository extends AbstractRepository
 
 namespace App\Entities;
 
-use App\Services\Hydration;
-
 class Product
 {
-    use Hydration;
+    public function __construct(
+        private int $productId,
+        private string $name,
+        private int $price,
+        private int $userId,
+    ) {}
 
-    private int $productId;
-    private string $name;
-    private int $price;
-    private int $userId;
-
-    // Getters and setters...
+    // Getters...
 }
 ```
+
+Map database rows to entities in your repository. The template does not include an automatic hydration helper.
 
 ---
 
@@ -226,5 +226,5 @@ class Product
 1. **Always escape output** in views with `htmlspecialchars($value, ENT_QUOTES, 'UTF-8')` or `Validator::escape($value)`.
 2. **Release session lock** with `session_write_close()` on read-only pages to avoid blocking concurrent requests.
 3. **Validate all input** with `Validator::validate()` before processing.
-4. **Use IDOR checks** with `AbstractRepository::isOwnedBy()` before update/delete operations.
+4. **Check ownership** before update/delete operations (compare the record's user with `$_SESSION['user_id']`).
 5. **Log security events** with `Logger::channel('security')`.

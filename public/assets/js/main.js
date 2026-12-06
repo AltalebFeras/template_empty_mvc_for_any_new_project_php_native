@@ -380,16 +380,21 @@ document.addEventListener('DOMContentLoaded', () => {
       defaultTitle = 'Information';
     }
 
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
     toast.innerHTML = `
       <i class="bi ${iconClass} toast-icon"></i>
       <div class="toast-content">
-        <div class="toast-title">${title || defaultTitle}</div>
-        <div class="toast-text">${message}</div>
+        <div class="toast-title">${escapeHtml(title || defaultTitle)}</div>
+        <div class="toast-text">${escapeHtml(message)}</div>
       </div>
       <button type="button" class="toast-close" aria-label="Fermer la notification">✕</button>
-      <div class="toast-progress-bar" style="animation-duration: ${duration}ms;"></div>
+      <div class="toast-progress-bar"></div>
     `;
 
+    toast.querySelector('.toast-progress-bar').style.animationDuration = `${duration}ms`;
     container.appendChild(toast);
     setupToast(toast);
     return toast;

@@ -48,16 +48,16 @@ final class SecurityHeaders
         }
 
         // --- Content Security Policy ---
-        // Strict by default. Projects should adjust this per their external dependencies.
+        // No inline scripts/styles and no wildcard hosts. Add origins here only when a feature needs them.
         $cspDirectives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' https: http: https://challenges.cloudflare.com",
-            "style-src 'self' 'unsafe-inline' https: http: https://fonts.googleapis.com https://cdn.jsdelivr.net",
-            "img-src 'self' data: https: http: blob:",
-            "font-src 'self' https: http: https://fonts.gstatic.com https://cdn.jsdelivr.net data:",
-            "connect-src 'self' https: http: https://challenges.cloudflare.com",
-            "frame-src 'self' https: http: https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org",
-            "child-src 'self' https: http: https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org",
+            "script-src 'self' https://challenges.cloudflare.com",
+            "style-src 'self' https://cdn.jsdelivr.net",
+            "img-src 'self' data: blob:",
+            "font-src 'self' https://cdn.jsdelivr.net data:",
+            "connect-src 'self' https://challenges.cloudflare.com",
+            "frame-src 'self' https://challenges.cloudflare.com",
+            "child-src 'self' https://challenges.cloudflare.com",
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'",

@@ -1,6 +1,6 @@
 # Shared Hosting Deployment Guide (cPanel / Plesk / Hostinger / OVH)
 
-This framework is built using **native PHP** and does **NOT** require Docker. It is 100% compatible with any standard shared hosting provider (cPanel, Plesk, Hostinger, Namecheap, OVH, GoDaddy, etc.) running PHP 8.2+ and MySQL.
+This framework is built using **native PHP** and does **NOT** need Docker. It works on any standard shared hosting provider (cPanel, Plesk, Hostinger, Namecheap, OVH, GoDaddy, etc.) running PHP 8.4+ and MySQL.
 
 ---
 
@@ -138,9 +138,8 @@ Ensure `storage/` and `logs/` are writable by the server:
 
 | Feature | How it works on Shared Hosting |
 |---------|--------------------------------|
-| **Cache** | Automatic file-based fallback in `storage/cache/` (no Redis needed!) |
+| **Cache** | Not included (use OPcache from PHP config; add a cache layer only when needed) |
 | **Session** | Native PHP session files with strict cookie security |
 | **Security Headers** | Sent via PHP `header()` & Apache `public/.htaccess` |
 | **CSRF & Validation** | Handled natively in PHP |
-| **File Uploads** | Saved to `storage/uploads/` |
-| **Cron / Jobs** | Add a cPanel Cron Job for `php /path/to/bin/worker.php --max=50` every 5 minutes |
+| **Rate Limiting** | Stored in the `rate_limits` database table |

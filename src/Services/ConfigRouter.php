@@ -94,27 +94,17 @@ class ConfigRouter
     }
 
     /**
-     * Returns the real client IP, taking common reverse-proxy headers into account.
+     * Returns the client IP from the TCP connection (REMOTE_ADDR).
      *
-     * ⚠️  X-Forwarded-For can be spoofed — only trust it behind a known reverse proxy.
+     * Forwarded headers (X-Forwarded-For, Client-IP) are ignored because any client
+     * can set them, which would let attackers bypass rate limiting and IP session checks.
+     * If the app runs behind a trusted reverse proxy, configure the proxy to set
+     * REMOTE_ADDR (e.g. Apache mod_remoteip or nginx realip) instead.
      */
     public static function getClientIp(): string
     {
-        $candidates = [
-            'HTTP_CLIENT_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'REMOTE_ADDR',
-        ];
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 
-        foreach ($candidates as $key) {
-            if (!empty($_SERVER[$key])) {
-                $ip = trim(explode(',', $_SERVER[$key])[0]);
-                if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                    return $ip;
-                }
-            }
-        }
-
-        return '0.0.0.0';
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
     }
 }
