@@ -103,3 +103,5 @@ docs/           Documentation
 En développement, `composer install` active PHP CS Fixer avant chaque commit (PSR-12, quatre espaces). Les fichiers PHP entièrement indexés sont corrigés puis indexés de nouveau. Pour un fichier partiellement indexé, seule la version indexée est contrôlée. En cas de blocage, corrigez le fichier puis utilisez `git add -p`.
 
 Commandes : `composer format`, `composer format:check`, `composer hooks:install`.
+
+Chaque commit lance GrumPHP après le formatage : PHP CS Fixer, PHPStan et PHPUnit. Lancez `composer check` pour refaire les contrôles. Les erreurs, y compris dans les changements non indexés, bloquent le commit. Le projet installe son propre hook pour formater avant les contrôles.

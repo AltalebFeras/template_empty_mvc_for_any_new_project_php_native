@@ -110,3 +110,5 @@ Development installs (composer install) enable PHP CS Fixer before each commit. 
 - `composer format`: format project PHP files.
 - `composer format:check`: preview changes without writing.
 - `composer hooks:install`: reinstall the local hook.
+
+Every commit runs GrumPHP after formatting. PHP CS Fixer checks project style, PHPStan analyzes the source, and PHPUnit runs the full test suite. Run `composer check` to repeat these checks. They inspect the working tree, so unstaged errors may also block a commit. Fix remaining errors before retrying. The project installs its own hook instead of the GrumPHP Composer plugin so formatting happens before checks.
