@@ -64,15 +64,11 @@ After successful login, the following session keys are set:
 
 ## Logout Process
 
-```php
+`POST /logout` requires a valid CSRF token and a signed-in user.
 
-    #[\App\Services\Route('/logout', methods: ['POST'], access: 'login')]
-public function logout(): never
-```
-
-1. Log user ID for audit trail.
-2. `session_unset()` — clear all session data.
-3. `session_destroy()` — destroy the session on the server.
+1. Save the user ID for logging.
+2. Clear and destroy the session with `session_unset()` and `session_destroy()`.
+3. Log the saved user ID if present.
 4. Start a new session for flash message.
 5. Set `$_SESSION['success']` with logout confirmation.
 6. Redirect to `/login`.

@@ -58,6 +58,8 @@ php bin/migrate.php status  # état des migrations
 5. Si `['admin', 'editor']` est défini, le rôle courant doit figurer dans la liste.
 6. La méthode du contrôleur s'exécute et renvoie une vue ou du JSON.
 
+Les routes publiques `GET /ready` et `GET /health` vérifient la connexion à la base de données. Surveillez le code HTTP (200 ou 503), pas seulement le champ JSON `status`. [Détail des réponses](docs/05-controllers.md#healthcontroller).
+
 ## Autorisation
 
 Les rôles sont stockés sur l'utilisateur (`users.role_id` → `roles`). `App\Services\Authorization` fournit :
@@ -65,7 +67,7 @@ Les rôles sont stockés sur l'utilisateur (`users.role_id` → `roles`). `App\S
 ```php
 use App\Services\Authorization;
 
-Authorization::currentRole();                 // ex. 'admin' ou null
+Authorization::currentRole();                 // ex. 'admin' ou 'guest'
 Authorization::hasAnyRole(['admin', 'editor']);
 ```
 
@@ -86,7 +88,7 @@ Voir [docs/README.md](docs/README.md) pour la documentation détaillée.
 bin/            CLI : migrate.php, create_admin.php
 public/         Racine web (index.php, assets, .htaccess)
 src/
-  Controllers/  HomeController, UserController, HealthController, FileController
+  Controllers/  HomeController, UserController, DashboardController, HealthController, FileController
   Entities/     User
   Repositories/ UserRepository
   Abstracts/    AbstractController, AbstractRepository

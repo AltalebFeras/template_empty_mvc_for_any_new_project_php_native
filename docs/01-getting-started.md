@@ -14,6 +14,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON 
 3. Edit the [settings](03-configuration.md). Use localhost for DB_HOST with the account above. Configure SMTP if sending email.
 4. Run `php bin/install.php local --finish`. This validates settings, prepares directories and applies pending migrations. On loopback MySQL only, local setup also creates a missing database if the account has CREATE privileges and the name uses 1–64 letters, digits, underscores or hyphens. Check DB_NAME first: creating an empty database does not recover deleted data. Production requires an existing database. Setup does not create accounts or send mail.
 5. Run `php bin/create_admin.php you@example.org` in a private terminal. Store the generated password securely. Existing accounts are not modified.
-6. Run `php -S localhost:8000 -t public`. Open http://localhost:8000/ready, then /login. Verify /dashboard, /dashboard/admin and logout.
+6. Run `php -S localhost:8000 -t public`. Check that [readiness](http://localhost:8000/ready) returns HTTP 200 with `data.status` set to `ready`. If it returns 503, check the database settings and server logs. Then open `/login`. Verify /dashboard, /dashboard/admin and logout.
 
 For deployment see [production](22-shared-hosting-deployment.md). For an existing installation preserve APP_KEY and database credentials; back up before applying migrations.

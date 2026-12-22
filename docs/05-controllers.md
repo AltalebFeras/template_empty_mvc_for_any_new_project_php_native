@@ -1,6 +1,6 @@
 # Controllers
 
-Controllers handle HTTP requests and produce responses. All controllers extend `AbstractController`, which provides view rendering and redirect capabilities.
+Controllers handle HTTP requests and produce responses. Extend `AbstractController` for views and redirects. Controllers that send JSON or files directly can stand alone.
 
 **Source files:** `src/Abstracts/AbstractController.php`, `src/Controllers/*.php`
 
@@ -8,7 +8,7 @@ Controllers handle HTTP requests and produce responses. All controllers extend `
 
 ## AbstractController
 
-The base class all controllers inherit from.
+Used by HomeController, UserController and DashboardController.
 
 ### `render(string $view, array $data = []): void`
 
@@ -69,13 +69,12 @@ Full authentication flow with security stack.
 | Route | Method | Guards | Description |
 |-------|--------|--------|-------------|
 | `GET /login` | `displayLoginForm()` | — | Show login form |
-| `POST /login` | `processLogin()` | Rate limit, Turnstile | Authenticate user |
-| `POST /logout` | `logout()` | — | Destroy session |
-| `GET /dashboard` | `DashboardController::index()` | `login` | Protected page |
+| `POST /login` | `processLogin()` | CSRF, rate limit, Turnstile | Authenticate user |
+| `POST /logout` | `logout()` | CSRF, `login` | Destroy session |
 
 **Login process in detail:**
 
-1. **Rate limiting** — `RateLimiter::enforce('login', 5, 60)` — max 5 attempts per minute
+1. **Rate limiting** — `RateLimiter::enforce('login', RATE_LIMIT_LOGIN, RATE_LIMIT_WINDOW)` — defaults to 5 attempts per IP per minute
 2. **Turnstile** — `Turnstile::verify()` — bot detection
 3. **Validation** — `Validator::validate()` — email format, password length
 4. **Authentication** — `UserRepository::findByEmail()` + `PasswordHasher::verify()`
@@ -85,14 +84,23 @@ Full authentication flow with security stack.
    - `Csrf::refreshToken()` — prevent CSRF token reuse
    - Store user data + IP + User-Agent fingerprint
 
+### DashboardController
+
+| Route | Method | Access |
+|-------|--------|--------|
+| `GET /dashboard` | `index()` | Any signed-in user |
+| `GET /dashboard/admin` | `admin()` | Admin only |
+
 ### HealthController
 
-Container orchestration probes.
+Both [public JSON endpoints](../src/Controllers/HealthController.php) run `SELECT 1` through [Database::isHealthy()](../src/Services/Database.php). Neither checks migrations, application tables or SMTP. Neither is a database-independent liveness check.
 
-| Route | Method | Description |
-|-------|--------|-------------|
-| `GET /health` | `health()` | Returns database health status (JSON) |
-| `GET /ready` | `ready()` | Returns readiness status (JSON) |
+| Route | HTTP 200 | HTTP 503 |
+|-------|----------|----------|
+| `GET /ready` | `data.status` is `ready` | `status` is `error`, `data` is null and `errors` is `["Service not ready"]` |
+| `GET /health` | `data.status` is `healthy`, `data.checks.database` is true | `data.status` is `degraded`, `data.checks.database` is false |
+
+**Monitor the HTTP code.** On both outcomes, `/health` includes an ISO 8601 `data.timestamp` and uses the [success response](11-api-development.md#success), so its top-level `status` remains `success` even on HTTP 503.
 
 ### FileController
 

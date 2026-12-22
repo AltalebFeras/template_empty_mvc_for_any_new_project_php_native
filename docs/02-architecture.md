@@ -38,7 +38,7 @@ Controllers declare routes with #[Route]. Discovery and guards live in [Route.ph
 │   ├── Abstracts/
 │   │   ├── AbstractController.php   render(), redirect(), view helpers
 │   │   └── AbstractRepository.php   Generic CRUD over PDO
-│   ├── Controllers/             HomeController, UserController, HealthController, FileController
+│   ├── Controllers/             HomeController, UserController, DashboardController, HealthController, FileController
 │   ├── Entities/                Plain data objects (User)
 │   ├── Middleware/              SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
 │   ├── Migrations/              Numbered migrations + DB_Empty_Tables.sql

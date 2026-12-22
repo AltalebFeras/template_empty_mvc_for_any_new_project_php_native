@@ -8,12 +8,12 @@ This document covers building JSON endpoints: response format and rate limiting.
 
 ## ApiResponse
 
-All responses share one JSON structure:
+JSON responses use this structure. The HTTP code is independent of `status`, as the [health endpoints](05-controllers.md#healthcontroller) illustrate.
 
 ```json
 {
     "status": "success",
-    "data": { ... },
+    "data": {"status": "ready"},
     "errors": null,
     "meta": null
 }

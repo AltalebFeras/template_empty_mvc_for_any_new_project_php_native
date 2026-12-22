@@ -28,7 +28,6 @@ $stmt->execute([':id' => 42]);
 | `FETCH_ASSOC` | Default | Returns associative arrays by default |
 | `EMULATE_PREPARES` | Disabled | Uses real prepared statements (prevents SQLi) |
 | `STRINGIFY_FETCHES` | Disabled | Returns native PHP types (int, float) |
-| `MYSQL_ATTR_FOUND_ROWS` | Enabled | `UPDATE` returns matched rows, not changed rows |
 
 ### Driver Support
 
@@ -38,6 +37,8 @@ $stmt->execute([':id' => 42]);
 | PostgreSQL | `pgsql:host=...;port=...;dbname=...` | `DB_DRIVER=pgsql` |
 
 ### Health Check
+
+See [probe responses](05-controllers.md#healthcontroller) for how the public endpoints report connection or query failures.
 
 ```php
 Database::isHealthy(); // true if SELECT 1 succeeds

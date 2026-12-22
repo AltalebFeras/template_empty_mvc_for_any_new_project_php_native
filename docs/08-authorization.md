@@ -31,7 +31,7 @@ An array in `access` is an allow-list: the current role must match one of the li
 ```php
 use App\Services\Authorization;
 
-$role = Authorization::currentRole();              // 'admin', 'editor', 'user' or null
+$role = Authorization::currentRole();              // 'admin', 'editor', 'user' or 'guest'
 if (Authorization::hasAnyRole(['admin', 'editor'])) {
     // ...
 }
@@ -51,6 +51,6 @@ if ($post->getUserId() !== (int) $_SESSION['user_id'] && !Authorization::hasAnyR
 
 ## Adding Roles
 
-Insert the row into `roles` (through a migration or SQL), then use its name in `['admin', 'editor']`.
+Add the role in a migration and map its ID in [UserController::processLogin()](../src/Controllers/UserController.php). Login maps 3 to `admin`, 2 to `editor` and all other IDs to `user`. Use the mapped name in route `access` and sign in again to refresh the session.
 
 For fine-grained per-action permissions, use Symfony. Permission tables were removed from this template.

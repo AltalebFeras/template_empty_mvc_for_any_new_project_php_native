@@ -68,6 +68,8 @@ public function index(): void { /* ... */ }
 public function admin(): void { /* ... */ }
 ```
 
+Both `GET /ready` and `GET /health` are public database checks. Monitor the HTTP code (200 or 503), not just the JSON `status` field. See [probe responses](docs/05-controllers.md#healthcontroller).
+
 ## Authorization
 
 Roles are stored on the user (`users.role_id` → `roles`). `App\Services\Authorization` provides:
@@ -75,7 +77,7 @@ Roles are stored on the user (`users.role_id` → `roles`). `App\Services\Author
 ```php
 use App\Services\Authorization;
 
-Authorization::currentRole();                 // e.g. 'admin' or null
+Authorization::currentRole();                 // e.g. 'admin' or 'guest'
 Authorization::hasAnyRole(['admin', 'editor']);
 ```
 
@@ -96,7 +98,7 @@ See [docs/README.md](docs/README.md) for detailed documentation.
 bin/            CLI: migrate.php, create_admin.php
 public/         Web root (index.php, assets, .htaccess)
 src/
-  Controllers/  HomeController, UserController, HealthController, FileController
+  Controllers/  HomeController, UserController, DashboardController, HealthController, FileController
   Entities/     User
   Repositories/ UserRepository
   Abstracts/    AbstractController, AbstractRepository
