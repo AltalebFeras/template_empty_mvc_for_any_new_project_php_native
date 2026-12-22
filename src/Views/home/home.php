@@ -54,10 +54,13 @@ $baseUrl = APP_URL;
                 <span class="dot dot-yellow"></span>
                 <span class="dot dot-green"></span>
               </div>
-              <span class="code-filename text-xs text-muted">src/Services/router.php</span>
+              <span class="code-filename text-xs text-muted">src/Controllers/DashboardController.php</span>
             </div>
-            <pre class="code-block"><code>'/dashboard' =&gt; ['GET' =&gt; [DashboardController::class, 'index', 'login']],
-'/dashboard/admin' =&gt; ['GET' =&gt; [DashboardController::class, 'admin', ['admin']]],</code></pre>
+            <pre class="code-block"><code>#[Route('/dashboard', methods: ['GET'], access: 'login')]
+public function index(): void { /* ... */ }
+
+#[Route('/dashboard/admin', methods: ['GET'], access: 'admin')]
+public function admin(): void { /* ... */ }</code></pre>
           </div>
         </div>
 
@@ -85,8 +88,8 @@ $baseUrl = APP_URL;
 
         <article class="card feature-card p-5">
           <div class="icon-wrap mb-3"><i class="bi bi-signpost-split"></i></div>
-          <h3>Routage centralisé</h3>
-          <p class="text-muted">Chaque chemin, action et droit d’accès est défini dans <code>src/Services/router.php</code>.</p>
+          <h3>Routage par attributs</h3>
+          <p class="text-muted">Ajoutez <code>#[Route]</code> au-dessus de chaque action pour indiquer le chemin, la méthode HTTP et les droits d’accès.</p>
         </article>
 
         <article class="card feature-card p-5">

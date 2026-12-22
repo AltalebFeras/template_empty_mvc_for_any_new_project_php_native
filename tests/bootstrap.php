@@ -11,7 +11,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 require __DIR__ . '/../config.example.php';
-require __DIR__ . '/../src/Services/router.php';
 
 // Simulate $_SERVER for CLI tests.
 $_SERVER['REMOTE_ADDR']   = '127.0.0.1';

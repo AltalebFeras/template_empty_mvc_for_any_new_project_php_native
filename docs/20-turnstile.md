@@ -83,7 +83,7 @@ Call `Turnstile::verify()` in your controller before processing form data:
 ```php
 use App\Services\Turnstile;
 
-    // Register POST /login in src/Services/router.php.
+    #[\App\Services\Route('/login', methods: ['POST'], access: 'public')]
 public function processLogin(): void
 {
     $token  = $_POST['cf-turnstile-response'] ?? '';

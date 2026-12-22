@@ -91,7 +91,7 @@ use App\Services\Validator;
 class ProductApiController extends AbstractController
 {
 
-    // Register POST /api/products in src/Services/router.php.
+    #[\App\Services\Route('/api/products', methods: ['POST'], access: 'admin')]
     public function store(): void
     {
         RateLimiter::enforce('api', 30, 60);
@@ -131,7 +131,7 @@ fetch('/api/products', {
 });
 ```
 
-Check the CSRF validation in `src/Services/router.php` for the exact header names it accepts before relying on this.
+Check the CSRF validation in `src/Services/Route.php` for the exact header names it accepts before relying on this.
 
 ---
 

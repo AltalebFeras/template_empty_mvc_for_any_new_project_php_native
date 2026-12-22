@@ -4,31 +4,52 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Controllers\DashboardController;
-use App\Controllers\FileController;
-use App\Controllers\HealthController;
 use App\Controllers\HomeController;
-use App\Controllers\UserController;
+use Attribute;
+use LogicException;
+use ReflectionClass;
+use ReflectionMethod;
 
-// Each action has a controller, method and access rule: public, login or a list of roles.
+#[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
+final readonly class Route
+{
+    public function __construct(
+        public string $path,
+        public array $methods = ['GET'],
+        public string|array $access = 'public',
+    ) {
+    }
+}
+
+// Only explicitly annotated public actions are reachable.
 function routes(): array
 {
-    return [
-        '/' => ['GET' => [HomeController::class, 'displayHomepage', 'public']],
-        '/login' => [
-            'GET' => [UserController::class, 'displayLoginForm', 'public'],
-            'POST' => [UserController::class, 'processLogin', 'public'],
-        ],
-        '/logout' => ['POST' => [UserController::class, 'logout', 'login']],
-        '/dashboard' => ['GET' => [DashboardController::class, 'index', 'login']],
-        '/dashboard/admin' => ['GET' => [DashboardController::class, 'admin', ['admin']]],
-        '/file' => ['GET' => [FileController::class, 'serve', 'login']],
-        '/health' => ['GET' => [HealthController::class, 'health', 'public']],
-        '/ready' => ['GET' => [HealthController::class, 'ready', 'public']],
-        '/403' => ['GET' => [HomeController::class, 'page403', 'public']],
-        '/404' => ['GET' => [HomeController::class, 'page404', 'public']],
-        '/500' => ['GET' => [HomeController::class, 'page500', 'public']],
-    ];
+    $routes = [];
+    foreach (glob(__DIR__ . '/../Controllers/*Controller.php') ?: [] as $file) {
+        $class = 'App\\Controllers\\' . basename($file, '.php');
+        if (!class_exists($class)) {
+            throw new LogicException("Missing controller $class");
+        }
+        $controller = new ReflectionClass($class);
+        foreach ($controller->getMethods(ReflectionMethod::IS_PUBLIC) as $action) {
+            foreach ($action->getAttributes(Route::class) as $attribute) {
+                $route = $attribute->newInstance();
+                $access = $route->access;
+                if (is_string($access) && !in_array($access, ['public', 'login'], true)) {
+                    $access = [$access];
+                }
+                foreach ($route->methods as $method) {
+                    $method = strtoupper($method);
+                    if (isset($routes[$route->path][$method])) {
+                        throw new LogicException("Duplicate route: $method $route->path");
+                    }
+                    $routes[$route->path][$method] = [$class, $action->name, $access];
+                }
+            }
+        }
+    }
+
+    return $routes;
 }
 
 function requestPath(string $uri, string $url): string

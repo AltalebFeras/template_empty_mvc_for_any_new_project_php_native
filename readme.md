@@ -1,11 +1,13 @@
 # Empty MVC Template (Native PHP)
 
+[Hands-on guide: local setup, pages, database, CSS, JavaScript and production](docs/00-app-from-a-to-z.md)
+
 A small, secure, dependency-light MVC template for plain PHP applications.
 For complex projects, use Symfony instead.
 
 ## Features
 
-- One explicit route table in src/Services/router.php
+- Symfony-style PHP route attributes on controller actions
 - PDO singleton with strict error mode and a simple `AbstractRepository`
 - Migrations (`up` / `down` / `status`) tracked in `_migrations`
 - Session login with Argon2id password hashing and transparent rehash
@@ -52,15 +54,18 @@ php bin/migrate.php status  # list migration state
 ## Request Flow
 
 1. `public/index.php` loads `src/init.php` (config, error handling, session, security headers).
-2. The router looks up the path and method in its route table.
+2. The router discovers #[Route] attributes and matches the path and HTTP method.
 3. CSRF is validated on unsafe methods.
 4. If `'login'`, the user must be logged in.
 5. If `['admin', 'editor']` is set, the current role must be listed.
 6. The controller method runs and renders a view or returns JSON.
 
 ```php
-'/dashboard' => ['GET' => [DashboardController::class, 'index', 'login']],
-'/dashboard/admin' => ['GET' => [DashboardController::class, 'admin', ['admin']]],
+#[Route('/dashboard', methods: ['GET'], access: 'login')]
+public function index(): void { /* ... */ }
+
+#[Route('/dashboard/admin', methods: ['GET'], access: 'admin')]
+public function admin(): void { /* ... */ }
 ```
 
 ## Authorization
@@ -97,7 +102,7 @@ src/
   Abstracts/    AbstractController, AbstractRepository
   Middleware/   SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
   Migrations/   Migration files and SQL dumps
-  Services/     router.php, Authorization, Csrf, Database, Mail, ...
+  Services/     Route.php, Authorization, Csrf, Database, Mail, ...
   Views/        PHP templates
 tests/          PHPUnit tests
 docs/           Documentation

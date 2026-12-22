@@ -12,6 +12,7 @@ use App\Services\Logger;
 use App\Services\PasswordHasher;
 use App\Services\Turnstile;
 use App\Services\Validator;
+use App\Services\Route;
 
 /**
  * UserController — Authentication example with full security stack.
@@ -24,6 +25,7 @@ class UserController extends AbstractController
     /**
      * GET /login — display the sign-in form.
      */
+    #[Route('/login', methods: ['GET'], access: 'public')]
     public function displayLoginForm(): void
     {
         $this->render('user/login');
@@ -32,6 +34,7 @@ class UserController extends AbstractController
     /**
      * POST /login — process the sign-in form.
      */
+    #[Route('/login', methods: ['POST'], access: 'public')]
     public function processLogin(): void
     {
         // --- Rate Limiting ---
@@ -113,6 +116,7 @@ class UserController extends AbstractController
     /**
      * POST /logout — destroy session and redirect.
      */
+    #[Route('/logout', methods: ['POST'], access: 'login')]
     public function logout(): void
     {
         $userId = $_SESSION['user_id'] ?? null;

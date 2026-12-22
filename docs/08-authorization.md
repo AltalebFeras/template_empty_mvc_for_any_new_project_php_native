@@ -17,11 +17,14 @@ Each user has one `role_id` (`users.role_id` → `roles.role_id`).
 ## Route Checks
 
 ```php
-'/dashboard' => ['GET' => [DashboardController::class, 'index', 'login']],
-'/dashboard/admin' => ['GET' => [DashboardController::class, 'admin', ['admin']]],
+#[Route('/dashboard', methods: ['GET'], access: 'login')]
+public function index(): void { /* ... */ }
+
+#[Route('/dashboard/admin', methods: ['GET'], access: 'admin')]
+public function admin(): void { /* ... */ }
 ```
 
-`roles` is an allow-list: the current role must match one of the listed names. The check runs in `src/Services/router.php` after CSRF and the auth guard.
+An array in `access` is an allow-list: the current role must match one of the listed names. The check runs in `src/Services/Route.php` after CSRF and the auth guard.
 
 ## Code Checks
 

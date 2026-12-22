@@ -125,7 +125,7 @@ use App\Abstracts\AbstractController;
 class ProductController extends AbstractController
 {
 
-    // Register GET /products in src/Services/router.php.
+    #[\App\Services\Route('/products', methods: ['GET'], access: 'public')]
     public function index(): void
     {
         $repo = new \App\Repositories\ProductRepository();
@@ -134,7 +134,7 @@ class ProductController extends AbstractController
         $this->render('products/index', ['products' => $products]);
     }
 
-    // Register POST /products in src/Services/router.php.
+    #[\App\Services\Route('/products', methods: ['POST'], access: 'admin')]
     public function store(): void
     {
         $errors = \App\Services\Validator::validate($_POST, [

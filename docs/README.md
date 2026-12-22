@@ -1,5 +1,7 @@
 # Documentation Index
 
+**[Start here: install the app and build a complete page from A to Z](00-app-from-a-to-z.md)**
+
 Technical documentation for the Empty MVC Template (native PHP).
 
 ## Table of Contents
@@ -9,7 +11,7 @@ Technical documentation for the Empty MVC Template (native PHP).
 | 01 | [Getting Started](01-getting-started.md) | Installation, prerequisites, first-run setup |
 | 02 | [Architecture](02-architecture.md) | Request lifecycle, directory structure |
 | 03 | [Configuration](03-configuration.md) | PHP profiles and global constants |
-| 04 | [Routing](04-routing.md) | Explicit route table, HTTP method spoofing |
+| 04 | [Routing](04-routing.md) | Controller route attributes, HTTP method spoofing |
 | 05 | [Controllers](05-controllers.md) | AbstractController, rendering views, redirects |
 | 06 | [Security](06-security.md) | Encryption, password hashing, CSRF, security headers |
 | 07 | [Authentication](07-authentication.md) | Login flow, session management |

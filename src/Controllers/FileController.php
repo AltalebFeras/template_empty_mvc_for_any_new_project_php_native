@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Abstracts\AbstractController;
 use App\Services\Authorization;
+use App\Services\Route;
 
 /**
  * File Controller — serves uploaded files securely from storage.
@@ -23,6 +24,7 @@ class FileController extends AbstractController
      * Authorization: only the file owner or an admin can access.
      * Sets Content-Type, Content-Disposition, and X-Content-Type-Options headers.
      */
+    #[Route('/file', methods: ['GET'], access: 'login')]
     public function serve(): void
     {
         $filename = $_GET['name'] ?? '';

@@ -1,24 +1,40 @@
-# One router
+# Routes on controller methods
 
-Open [router.php](../src/Services/router.php). The first function lists every path, HTTP method, controller, action and access rule. No controller attributes or registration elsewhere.
-
-```php
-'/about' => ['GET' => [HomeController::class, 'about', 'public']],
-'/profile' => ['GET' => [UserController::class, 'profile', 'login']],
-'/reports' => ['GET' => [DashboardController::class, 'reports', ['admin', 'editor']]],
-```
-
-Add the matching public method to the controller. Import the class at the top of the router if new. For example, in DashboardController:
+Create a file named `SomethingController.php` directly inside [Controllers](../src/Controllers). Match the class name to the file and import the attribute. There is no separate route list.
 
 ```php
-public function reports(): void
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Abstracts\AbstractController;
+use App\Services\Route;
+
+final class SomethingController extends AbstractController
 {
-    $this->render('dashboard/reports', ['title' => 'Reports']);
+    #[Route('/about', methods: ['GET'], access: 'public')]
+    public function about(): void
+    {
+        $this->render('home/about');
+    }
+
+    #[Route('/reports', methods: ['GET'], access: 'admin')]
+    public function reports(): void
+    {
+        $this->render('dashboard/reports');
+    }
 }
 ```
 
-Create src/Views/dashboard/reports.php and reuse the header, navbar, dashboard navigation and footer. Escape the title with htmlspecialchars. Add the link in dashboard/navigation.php. Hiding a link never replaces the route guard.
+Create the corresponding views, then visit the declared URL. [DashboardController](../src/Controllers/DashboardController.php) shows protected pages, and [UserController](../src/Controllers/UserController.php) shows separate GET and POST actions for the same URL.
 
-Use one entry per path. Group methods under it like /login. Use 'public' for guests, 'login' for any signed-in user, and an array for allowed roles. Protected routes check the session IP and browser. Guests redirect to login; wrong roles get 403. Check record ownership separately.
+- `#[Route('/about')]` defaults to public GET. An unannotated method is not routable.
+- `access: 'login'` requires any signed-in user. `access: 'admin'` requires an administrator. Use `access: ['admin', 'editor']` for multiple allowed roles.
+- Use `methods: ['POST']` for writes. Include `Csrf::inputField()` in the form. Check record ownership in the action or repository.
+- Paths are literal, not Symfony placeholders. Each path and method pair must be unique. Multiple attributes on one action can provide aliases.
 
-HEAD can use GET. Unknown paths return 404; unsupported methods return 405 with Allow. POST may override only PUT, PATCH or DELETE. Include Csrf::inputField() in forms that change data. Invalid tokens return 403 before the action runs.
+[Route.php](../src/Services/Route.php) defines the attribute, discovers controller actions and dispatches requests. Composer loads the file automatically. Run `composer dump-autoload` once after upgrading an existing checkout. Normal route edits need no cache rebuild.
+
+Guests are redirected to login. Wrong roles and invalid CSRF tokens get 403. Unknown paths get 404, unsupported methods get 405. HEAD can use GET. POST can override only PUT, PATCH or DELETE.

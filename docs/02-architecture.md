@@ -1,6 +1,6 @@
 # Architecture
 
-A small, plain-PHP MVC template. No framework runtime, no container, no queue. One front controller, one explicit route table, PDO, and server-rendered views.
+A small, plain-PHP MVC template. No framework runtime, no container, no queue. One front controller, controller route attributes, PDO, and server-rendered views.
 
 ---
 
@@ -9,7 +9,7 @@ A small, plain-PHP MVC template. No framework runtime, no container, no queue. O
 ```
 public/index.php
   └─ src/init.php            Load config.local.php / config.prod.php, error handling, session, security headers
-       └─ src/Services/router.php
+       └─ src/Services/Route.php
             1. Find the action that matches the path and method
             2. CSRF check for POST/PUT/PATCH/DELETE
             3. Check session for protected actions
@@ -18,7 +18,7 @@ public/index.php
                  └─ 404 → HomeController::page404()
 ```
 
-All routes and guards live in [router.php](../src/Services/router.php).
+Controllers declare routes with #[Route]. Discovery and guards live in [Route.php](../src/Services/Route.php).
 
 ---
 
@@ -43,7 +43,7 @@ All routes and guards live in [router.php](../src/Services/router.php).
 │   ├── Middleware/              SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
 │   ├── Migrations/              Numbered migrations + DB_Empty_Tables.sql
 │   ├── Repositories/            UserRepository
-│   ├── Services/                router.php, Csrf, Database, Encryption,
+│   ├── Services/                Route.php, Csrf, Database, Encryption,
 │   │                            Logger, Mail, Migrator, PasswordHasher,
 │   │                            Turnstile, Validator, Authorization, ApiResponse
 │   ├── Views/                   home/, user/, dashboard/, includes/
@@ -61,7 +61,7 @@ All routes and guards live in [router.php](../src/Services/router.php).
 |-------|----------|
 | Config | config.php loads global constants from one private PHP file |
 | Database | `Database` is a single PDO connection per request |
-| Routing | One explicit table in src/Services/router.php |
+| Routing | Controller attributes discovered by src/Services/Route.php |
 | Authorization | One role per user, checked with `roles:` on the route |
 | Rate limits | `RateLimiter` stores counters in the `rate_limits` table |
 | Passwords | Argon2id via `PasswordHasher`; hashes are upgraded on login when parameters change |

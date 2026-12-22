@@ -5,7 +5,7 @@ Pour les projets complexes, utilisez Symfony.
 
 ## Fonctionnalités
 
-- Routage centralisé dans src/Services/router.php
+- Routage par attributs PHP #[Route] sur les actions des contrôleurs
 - Singleton PDO en mode d'erreur strict, et un `AbstractRepository` simple
 - Migrations (`up` / `down` / `status`) suivies dans la table `_migrations`
 - Connexion par session, hachage Argon2id avec rehash transparent
@@ -92,7 +92,7 @@ src/
   Abstracts/    AbstractController, AbstractRepository
   Middleware/   SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
   Migrations/   Fichiers de migration et dumps SQL
-  Services/     router.php, Authorization, Csrf, Database, Mail, ...
+  Services/     Route.php, Authorization, Csrf, Database, Mail, ...
   Views/        Modèles PHP
 tests/          Tests PHPUnit
 docs/           Documentation

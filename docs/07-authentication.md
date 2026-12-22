@@ -66,7 +66,7 @@ After successful login, the following session keys are set:
 
 ```php
 
-    // Register POST /logout in src/Services/router.php.
+    #[\App\Services\Route('/logout', methods: ['POST'], access: 'login')]
 public function logout(): never
 ```
 
@@ -113,7 +113,7 @@ If either changes, the session is considered hijacked — it's destroyed immedia
 
 ```php
 
-    // Register POST /register in src/Services/router.php.
+    #[\App\Services\Route('/register', methods: ['POST'], access: 'public')]
 public function register(): void
 {
     // 1. Rate limit

@@ -38,6 +38,11 @@ final class TemplateTest extends TestCase
     public function testRoutesKeepGuardsAndSeparateMethods(): void
     {
         $map = routes();
+        self::assertSame('public', $map['/']['GET'][2]);
+        self::assertSame('login', $map['/logout']['POST'][2]);
+        self::assertSame('login', $map['/file']['GET'][2]);
+        self::assertArrayNotHasKey('GET', $map['/logout']);
+        self::assertArrayNotHasKey('/render', $map);
         self::assertSame('login', $map['/dashboard']['GET'][2]);
         self::assertSame(['admin'], $map['/dashboard/admin']['GET'][2]);
         self::assertNotSame($map['/login']['POST'][1], $map['/login']['GET'][1]);
