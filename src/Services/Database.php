@@ -74,7 +74,7 @@ final class Database
                 error_log('DB CRITICAL: ' . $e->getMessage());
             }
 
-            throw new RuntimeException('Database connection failed.');
+            throw new RuntimeException('Database connection failed.', (int) ($e->errorInfo[1] ?? 0));
         }
     }
 

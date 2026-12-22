@@ -12,7 +12,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON 
 
 2. Run `composer install` and `php bin/install.php local`. This creates config.local.php with a unique key. Rerunning does not overwrite it.
 3. Edit the [settings](03-configuration.md). Use localhost for DB_HOST with the account above. Configure SMTP if sending email.
-4. Run `php bin/install.php local --finish`. This validates settings, prepares directories and applies pending migrations. It does not create database accounts or send mail.
+4. Run `php bin/install.php local --finish`. This validates settings, prepares directories and applies pending migrations. On loopback MySQL only, local setup also creates a missing database if the account has CREATE privileges and the name uses 1–64 letters, digits, underscores or hyphens. Check DB_NAME first: creating an empty database does not recover deleted data. Production requires an existing database. Setup does not create accounts or send mail.
 5. Run `php bin/create_admin.php you@example.org` in a private terminal. Store the generated password securely. Existing accounts are not modified.
 6. Run `php -S localhost:8000 -t public`. Open http://localhost:8000/ready, then /login. Verify /dashboard, /dashboard/admin and logout.
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Services\Database;
 use App\Services\Migrator;
 
 if (PHP_SAPI !== 'cli') {
@@ -31,12 +32,31 @@ if (!is_file($file)) {
     fclose($handle);
 }
 if (($argv[2] ?? '') !== '--finish') {
-    echo "Edit config.$profile.php: URL, empty MySQL database, credentials, SMTP and Turnstile.\n";
+    echo "Check config.$profile.php: URL, database name, credentials, SMTP and Turnstile.\n";
     echo "Then run php bin/install.php $profile --finish\n";
     exit;
 }
 try {
     require_once dirname(__DIR__) . '/config.php';
+    try {
+        Database::getInstance();
+    } catch (RuntimeException $error) {
+        if ($profile !== 'local' || DB_DRIVER !== 'mysql' || $error->getCode() !== 1049
+            || !in_array(DB_HOST, ['localhost', '127.0.0.1', '::1'], true)) {
+            throw $error;
+        }
+        if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/D', DB_NAME)) {
+            throw new RuntimeException('Create the database manually or use letters, digits, underscores and hyphens in DB_NAME.');
+        }
+        try {
+            $server = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT, DB_USER, DB_PASS);
+            $server->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4');
+            unset($server);
+        } catch (PDOException) {
+            throw new RuntimeException('Cannot create the local database. Create DB_NAME in phpMyAdmin and check the account privileges.');
+        }
+        Database::getInstance();
+    }
     foreach (['logs', 'storage/uploads', 'storage/cache'] as $dir) {
         if (!is_dir("$root/$dir") && !mkdir("$root/$dir", 0700, true)) {
             throw new RuntimeException("Cannot create $dir");
