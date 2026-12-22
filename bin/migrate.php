@@ -14,10 +14,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Services\Config;
 use App\Services\Migrator;
 
-Config::boot();
+require_once dirname(__DIR__) . '/config.php';
 
 $command = $argv[1] ?? 'status';
 $migrator = new Migrator();

@@ -50,7 +50,7 @@ abstract class AbstractController
             unset($_SESSION['errors']);
         }
 
-        $baseUrl = \App\Services\Config::baseUrl();
+        $baseUrl = APP_URL;
         $url     = $baseUrl . '/' . ltrim($route, '/');
 
         if (!empty($query)) {

@@ -29,3 +29,9 @@ Thumbs.db
 
 # PHPStan
 phpstan-baseline.neon
+
+/config.local.php
+/config.prod.php
+/ddbarber/
+
+/.php-cs-fixer.cache

@@ -32,11 +32,11 @@ Create a widget in your [Cloudflare Dashboard](https://dash.cloudflare.com/?to=/
 - **Site Key** (Public): Embed in frontend views
 - **Secret Key** (Private): Server-side API verification
 
-### 2. Configure `.env`
+### 2. Configure `config.local.php / config.prod.php`
 
-```env
-TURNSTILE_SITE_KEY=0x4AAAAAAAX...
-TURNSTILE_SECRET_KEY=0x4AAAAAAAX...
+```php
+define('TURNSTILE_SITE_KEY', '0x4AAAAAAAX...');
+define('TURNSTILE_SECRET_KEY', '0x4AAAAAAAX...');
 ```
 
 > 💡 **Development Bypass**: If `TURNSTILE_SECRET_KEY` is omitted in non-production (`APP_ENV != production`), verification automatically returns `success: true` to prevent blocking local development.
@@ -83,7 +83,7 @@ Call `Turnstile::verify()` in your controller before processing form data:
 ```php
 use App\Services\Turnstile;
 
-#[Route('/login', methods: ['POST'])]
+    // Register POST /login in src/Services/router.php.
 public function processLogin(): void
 {
     $token  = $_POST['cf-turnstile-response'] ?? '';

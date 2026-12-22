@@ -42,11 +42,11 @@ final class Database
     private static function connect(): PDO
     {
         try {
-            $driver  = Config::get('DB_DRIVER', 'mysql');
-            $host    = Config::get('DB_HOST', '127.0.0.1');
-            $port    = Config::getInt('DB_PORT', 3306);
-            $dbname  = Config::get('DB_NAME', '');
-            $charset = Config::get('DB_CHARSET', 'utf8mb4');
+            $driver  = DB_DRIVER;
+            $host    = DB_HOST;
+            $port    = DB_PORT;
+            $dbname  = DB_NAME;
+            $charset = DB_CHARSET;
 
             if ($driver === 'pgsql') {
                 $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
@@ -54,17 +54,12 @@ final class Database
                 $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
             }
 
-            $pdo = new PDO($dsn, Config::get('DB_USER', ''), Config::get('DB_PASS', ''), [
+            $pdo = new PDO($dsn, DB_USER, DB_PASS, [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
                 PDO::ATTR_STRINGIFY_FETCHES  => false,
             ]);
-
-            // MySQL-specific: ensure proper row count on UPDATE.
-            if ($driver === 'mysql') {
-                $pdo->setAttribute(PDO::MYSQL_ATTR_FOUND_ROWS, true);
-            }
 
             return $pdo;
         } catch (PDOException $e) {
@@ -72,8 +67,8 @@ final class Database
             try {
                 Logger::channel('database')->critical('Database connection failed', [
                     'message' => $e->getMessage(),
-                    'host'    => Config::get('DB_HOST'),
-                    'dbname'  => Config::get('DB_NAME'),
+                    'host'    => DB_HOST,
+                    'dbname'  => DB_NAME,
                 ]);
             } catch (\Throwable) {
                 error_log('DB CRITICAL: ' . $e->getMessage());

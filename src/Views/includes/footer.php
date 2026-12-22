@@ -1,5 +1,5 @@
 <?php
-$baseUrl = \App\Services\Config::baseUrl();
+$baseUrl = APP_URL;
 $year    = date('Y');
 ?>
 <!-- Site Footer -->
@@ -44,7 +44,7 @@ $year    = date('Y');
           Consultez le dossier <code>/docs</code> pour les guides d'architecture, sécurité, routage et déploiement.
         </p>
         <p class="footer-micro-location text-xs text-muted">
-          Environnement : <strong><?= htmlspecialchars(\App\Services\Config::get('APP_ENV', 'development'), ENT_QUOTES) ?></strong>
+          Environnement : <strong><?= htmlspecialchars(APP_ENV, ENT_QUOTES) ?></strong>
         </p>
       </div>
 

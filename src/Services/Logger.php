@@ -36,7 +36,7 @@ final class Logger
             return self::$channels[$channel];
         }
 
-        $logDir = dirname(__DIR__, 2) . '/' . Config::get('LOG_PATH', 'logs');
+        $logDir = dirname(__DIR__, 2) . '/' . LOG_PATH;
 
         if (!is_dir($logDir)) {
             mkdir($logDir, 0o755, true);
@@ -44,7 +44,7 @@ final class Logger
 
         $logFile = $logDir . '/' . $channel . '-' . date('Y-m-d') . '.log';
 
-        $level = self::parseLevel(Config::get('LOG_LEVEL', 'debug'));
+        $level = self::parseLevel(LOG_LEVEL);
 
         $logger = new MonologLogger($channel);
 

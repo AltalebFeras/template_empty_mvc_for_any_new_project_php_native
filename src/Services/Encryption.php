@@ -30,7 +30,7 @@ final class Encryption
     private string $key;
 
     /**
-     * @param string|null $key Raw 32-byte key. Defaults to APP_KEY from .env.
+     * @param string|null $key Raw 32-byte key. Defaults to APP_KEY from the active PHP configuration.
      */
     public function __construct(?string $key = null)
     {
@@ -127,7 +127,7 @@ final class Encryption
     }
 
     /**
-     * Derives the AES-256 key from the APP_KEY environment variable
+     * Derives the AES-256 key from the APP_KEY constant
      * using HKDF (Hash-based Key Derivation Function).
      *
      * HKDF provides proper domain separation and key stretching,
@@ -135,7 +135,7 @@ final class Encryption
      */
     private function deriveKey(): string
     {
-        $masterKey = Config::getEncryptionKey();
+        $masterKey = (string) hex2bin(APP_KEY);
 
         return hash_hkdf('sha256', $masterKey, 32, 'aes-256-gcm-encryption');
     }

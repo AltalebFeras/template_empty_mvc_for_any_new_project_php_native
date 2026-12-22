@@ -71,7 +71,7 @@ Full authentication flow with security stack.
 | `GET /login` | `displayLoginForm()` | — | Show login form |
 | `POST /login` | `processLogin()` | Rate limit, Turnstile | Authenticate user |
 | `POST /logout` | `logout()` | — | Destroy session |
-| `GET /dashboard` | `displayDashboard()` | `authRequired` | Protected page |
+| `GET /dashboard` | `DashboardController::index()` | `login` | Protected page |
 
 **Login process in detail:**
 
@@ -100,7 +100,7 @@ Secure file serving from storage.
 
 | Route | Method | Guards | Description |
 |-------|--------|--------|-------------|
-| `GET /file?name=...` | `serve()` | `authRequired` | Serves uploaded files with MIME headers |
+| `GET /file?name=...` | `serve()` | `login` | Serves uploaded files with MIME headers |
 
 Security measures:
 - Validates filename format (`/^[a-f0-9]{32}\.[a-z0-9]+$/`)
@@ -121,11 +121,11 @@ Security measures:
 namespace App\Controllers;
 
 use App\Abstracts\AbstractController;
-use App\Services\Route;
 
 class ProductController extends AbstractController
 {
-    #[Route('/products', methods: ['GET'])]
+
+    // Register GET /products in src/Services/router.php.
     public function index(): void
     {
         $repo = new \App\Repositories\ProductRepository();
@@ -134,7 +134,7 @@ class ProductController extends AbstractController
         $this->render('products/index', ['products' => $products]);
     }
 
-    #[Route('/products', methods: ['POST'], authRequired: true, roles: ['admin'])]
+    // Register POST /products in src/Services/router.php.
     public function store(): void
     {
         $errors = \App\Services\Validator::validate($_POST, [

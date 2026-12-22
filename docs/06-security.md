@@ -21,10 +21,10 @@ The `Encryption` service provides **authenticated encryption** using AES-256-GCM
 
 ### Key Derivation
 
-The raw `APP_KEY` from `.env` is not used directly. Instead, it is passed through **HKDF** (Hash-based Key Derivation Function) with SHA-256:
+The raw `APP_KEY` from `config.local.php / config.prod.php` is not used directly. Instead, it is passed through **HKDF** (Hash-based Key Derivation Function) with SHA-256:
 
 ```
-Master Key (from .env) → HKDF(sha256, 32 bytes, "aes-256-gcm-encryption") → Derived Key
+Master Key (from config.local.php / config.prod.php) → HKDF(sha256, 32 bytes, "aes-256-gcm-encryption") → Derived Key
 ```
 
 This provides domain separation — using the same master key for different purposes produces different derived keys.
@@ -194,18 +194,17 @@ The `SecurityHeaders` middleware sends defense-in-depth HTTP response headers on
 
 ```
 default-src 'self';
-script-src 'self' 'unsafe-inline' https: http: https://challenges.cloudflare.com;
-style-src 'self' 'unsafe-inline' https: http: https://fonts.googleapis.com https://cdn.jsdelivr.net;
-img-src 'self' data: https: http: blob:;
-font-src 'self' https: http: https://fonts.gstatic.com https://cdn.jsdelivr.net data:;
-connect-src 'self' https: http: https://challenges.cloudflare.com;
-frame-src 'self' https: http: https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org;
-child-src 'self' https: http: https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://*.google.com https://www.openstreetmap.org;
+script-src 'self' https://challenges.cloudflare.com;
+style-src 'self';
+img-src 'self' data: blob:;
+font-src 'self';
+connect-src 'self' https://challenges.cloudflare.com;
+frame-src 'self' https://challenges.cloudflare.com;
+child-src 'self' https://challenges.cloudflare.com;
 frame-ancestors 'self';
 base-uri 'self';
 form-action 'self';
 object-src 'none';
-upgrade-insecure-requests; (conditionally added on HTTPS connections)
 ```
 
 ### Customizing CSP

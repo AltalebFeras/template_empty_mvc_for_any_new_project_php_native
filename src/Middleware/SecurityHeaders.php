@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Services\Config;
-use App\Services\ConfigRouter;
-
 /**
  * Security Headers Middleware
  *
@@ -42,7 +39,7 @@ final class SecurityHeaders
         header_remove('X-Powered-By');
 
         // --- HSTS (production only, requires HTTPS) ---
-        if (Config::isProduction()) {
+        if (IS_PROD) {
             // 1 year + subdomains + preload-ready
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
         }
@@ -52,9 +49,9 @@ final class SecurityHeaders
         $cspDirectives = [
             "default-src 'self'",
             "script-src 'self' https://challenges.cloudflare.com",
-            "style-src 'self' https://cdn.jsdelivr.net",
+            "style-src 'self'",
             "img-src 'self' data: blob:",
-            "font-src 'self' https://cdn.jsdelivr.net data:",
+            "font-src 'self'",
             "connect-src 'self' https://challenges.cloudflare.com",
             "frame-src 'self' https://challenges.cloudflare.com",
             "child-src 'self' https://challenges.cloudflare.com",
@@ -65,7 +62,9 @@ final class SecurityHeaders
         ];
 
         // Only upgrade insecure requests if the request is served over HTTPS
-        if (ConfigRouter::isHttps()) {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+        if ($https) {
             $cspDirectives[] = 'upgrade-insecure-requests';
         }
 
@@ -73,7 +72,7 @@ final class SecurityHeaders
 
         // --- Cross-Origin policies ---
         // COOP requires a trustworthy origin (HTTPS or localhost)
-        if (ConfigRouter::isHttps()) {
+        if ($https) {
             header('Cross-Origin-Opener-Policy: same-origin');
         }
         header('Cross-Origin-Resource-Policy: same-origin');

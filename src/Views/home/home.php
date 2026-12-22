@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__ . '/../includes/header.php';
 include_once __DIR__ . '/../includes/navbar.php';
-$baseUrl = \App\Services\Config::baseUrl();
+$baseUrl = APP_URL;
 ?>
 
 <main id="main-content">
@@ -36,7 +36,7 @@ $baseUrl = \App\Services\Config::baseUrl();
             </div>
             <div class="hero-feat-item">
               <i class="bi bi-signpost-split text-primary"></i>
-              <span>Attributs de Routage</span>
+              <span>Routage simple</span>
             </div>
             <div class="hero-feat-item">
               <i class="bi bi-cpu text-accent"></i>
@@ -54,16 +54,10 @@ $baseUrl = \App\Services\Config::baseUrl();
                 <span class="dot dot-yellow"></span>
                 <span class="dot dot-green"></span>
               </div>
-              <span class="code-filename text-xs text-muted">src/Controllers/ExampleController.php</span>
+              <span class="code-filename text-xs text-muted">src/Services/router.php</span>
             </div>
-            <pre class="code-block"><code><span class="token-keyword">#[Route(</span><span class="token-string">'/dashboard'</span>, authRequired: <span class="token-keyword">true</span><span class="token-keyword">)]</span>
-<span class="token-keyword">public function</span> <span class="token-function">dashboard</span>(): <span class="token-keyword">void</span>
-{
-    <span class="token-variable">$user</span> = <span class="token-variable">$this</span>-><span class="token-function">getUser</span>();
-    <span class="token-variable">$this</span>-><span class="token-function">render</span>(<span class="token-string">'dashboard/index'</span>, [
-        <span class="token-string">'user'</span> => <span class="token-variable">$user</span>
-    ]);
-}</code></pre>
+            <pre class="code-block"><code>'/dashboard' =&gt; ['GET' =&gt; [DashboardController::class, 'index', 'login']],
+'/dashboard/admin' =&gt; ['GET' =&gt; [DashboardController::class, 'admin', ['admin']]],</code></pre>
           </div>
         </div>
 
@@ -91,8 +85,8 @@ $baseUrl = \App\Services\Config::baseUrl();
 
         <article class="card feature-card p-5">
           <div class="icon-wrap mb-3"><i class="bi bi-signpost-split"></i></div>
-          <h3>Routage par Attributs</h3>
-          <p class="text-muted">Définissez vos routes avec <code>#[Route('/path', methods: ['GET', 'POST'])]</code> directement au-dessus des méthodes de contrôleurs.</p>
+          <h3>Routage centralisé</h3>
+          <p class="text-muted">Chaque chemin, action et droit d’accès est défini dans <code>src/Services/router.php</code>.</p>
         </article>
 
         <article class="card feature-card p-5">
@@ -140,7 +134,7 @@ $baseUrl = \App\Services\Config::baseUrl();
         Créez votre première route en quelques minutes
       </h2>
       <p class="cta-band-desc">
-        Configurez votre <code>.env</code>, exécutez <code>composer migrate</code> puis lancez votre serveur de développement.
+        Lancez <code>php bin/install.php local</code> et suivez les instructions.
       </p>
     </div>
   </section>

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Services\Config;
-
 /**
  * Threat Logger — Fail2Ban / WAF-Compatible Security Event Logger.
  *
@@ -31,7 +29,7 @@ final class ThreatLogger
      */
     public static function log(string $type, string $ip, array $context = []): void
     {
-        $logDir = dirname(__DIR__, 2) . '/' . Config::get('LOG_PATH', 'logs');
+        $logDir = dirname(__DIR__, 2) . '/' . LOG_PATH;
 
         if (!is_dir($logDir)) {
             mkdir($logDir, 0o755, true);

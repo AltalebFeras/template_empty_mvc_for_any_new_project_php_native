@@ -1,13 +1,17 @@
 <?php
-$baseUrl     = \App\Services\Config::baseUrl();
+$baseUrl     = APP_URL;
 $currentUri  = $_SERVER['REQUEST_URI'] ?? $_SERVER['REDIRECT_URL'] ?? '/';
 $currentPath = strtok($currentUri, '?') ?: '/';
 $currentPath = '/' . trim($currentPath, '/');
-if ($currentPath !== '/') $currentPath = rtrim($currentPath, '/');
+if ($currentPath !== '/') {
+    $currentPath = rtrim($currentPath, '/');
+}
 
 $isActive = function (string $path) use ($currentPath): string {
     $norm = '/' . trim($path, '/');
-    if ($norm !== '/') $norm = rtrim($norm, '/');
+    if ($norm !== '/') {
+        $norm = rtrim($norm, '/');
+    }
     return ($currentPath === $norm) ? 'active' : '';
 };
 

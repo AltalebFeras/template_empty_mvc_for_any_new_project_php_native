@@ -16,14 +16,14 @@ Send a detailed report to your project's security contact email.
 php -r "echo bin2hex(random_bytes(32));"
 ```
 
-Set the output as `APP_KEY` in your `.env` file. This key is used for AES-256-GCM encryption of sensitive data.
+Set the output as `APP_KEY` in your `config.local.php / config.prod.php` file. This key is used for AES-256-GCM encryption of sensitive data.
 
 ### Key Rotation
 
 1. Generate a new key using the command above.
 2. Decrypt all existing encrypted data using the **old** key.
 3. Re-encrypt all data using the **new** key.
-4. Update `APP_KEY` in `.env`.
+4. Update `APP_KEY` in `config.local.php / config.prod.php`.
 5. Restart all PHP-FPM workers to pick up the new key.
 
 > ⚠️ **Never rotate the key without re-encrypting existing data** — all previously encrypted payloads will become undecryptable.
@@ -117,11 +117,10 @@ The rate limiter uses a **sliding window algorithm**:
 | `/login` | 5 attempts | 60 seconds |
 | API routes | 60 requests | 60 seconds |
 
-Configure via `.env`:
+Configure via `config.local.php / config.prod.php`:
 ```
-RATE_LIMIT_LOGIN=5
-RATE_LIMIT_API=60
-RATE_LIMIT_WINDOW=60
+define('RATE_LIMIT_LOGIN', 5);
+define('RATE_LIMIT_WINDOW', 60);
 ```
 
 ### Fail2Ban Integration
@@ -152,7 +151,7 @@ Turnstile protects public forms from automated abuse. Server-side verification:
 
 1. Register at [Cloudflare Dashboard](https://dash.cloudflare.com/turnstile).
 2. Get Site Key and Secret Key.
-3. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `.env`.
+3. Set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in `config.local.php / config.prod.php`.
 4. Include `<?php include __DIR__ . '/../includes/turnstile.php'; ?>` in forms.
 
 ---
@@ -163,7 +162,7 @@ Turnstile protects public forms from automated abuse. Server-side verification:
 
 1. **Rotate `APP_KEY`** immediately (after re-encrypting data).
 2. **Invalidate all sessions**: truncate the sessions table or clear session storage.
-3. **Rotate database credentials** in `.env`.
+3. **Rotate database credentials** in `config.local.php / config.prod.php`.
 4. **Review `logs/security-threats.log`** for attack patterns.
 5. **Enable Cloudflare WAF** rules to block malicious IPs.
 6. **Force password reset** for affected accounts.

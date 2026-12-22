@@ -10,7 +10,7 @@
     │ <lastmod>   │ Date de dernière modification au format YYYY-MM-DD             │
     │ <changefreq>│ Fréquence estimée : always | hourly | daily | weekly |         │
     │             │                    monthly | yearly | never                    │
-    │ <priority>  │ Priorité relative entre 0.0 (faible) et 1.0 (haute)           │
+    │ <priority>  │ Priorité relative entre 0.0 (faible) et 1.0 (haute)            │
     │             │ Valeur par défaut : 0.5                                        │
     └─────────────┴────────────────────────────────────────────────────────────────┘
 -->

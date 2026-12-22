@@ -110,5 +110,5 @@ class MyServiceTest extends TestCase
 
 The test bootstrap:
 1. Loads Composer autoloader.
-2. Initializes a test `.env` file with dummy `APP_KEY` and testing values if `.env` does not exist.
+2. Sets request defaults in memory without writing configuration.
 3. Sets up global superglobals (`$_SERVER['REMOTE_ADDR']`, `$_SERVER['REQUEST_METHOD']`) for CLI test execution.

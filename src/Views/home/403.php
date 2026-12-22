@@ -8,7 +8,7 @@
             <h1 class="h2 mb-3">Accès Refusé</h1>
             <p class="text-muted mb-4">Vous n'avez pas l'autorisation d'accéder à cette ressource ou votre session a expiré.</p>
             <div>
-                <a class="btn btn-primary" href="<?= \App\Services\Config::baseUrl() ?>/">
+                <a class="btn btn-primary" href="<?= APP_URL ?>/">
                     <i class="bi bi-house"></i> Retour à l'accueil
                 </a>
             </div>

@@ -1,10 +1,9 @@
 <?php
-$role        = $_SESSION['role'] ?? 'user';
-$firstName   = $_SESSION['firstName'] ?? 'Utilisateur';
-$baseUrl     = \App\Services\Config::baseUrl();
+$baseUrl     = APP_URL;
 
 include_once __DIR__ . '/../includes/header.php';
 include_once __DIR__ . '/../includes/navbar.php';
+include __DIR__ . '/navigation.php';
 ?>
 
 <main id="main-content" class="section-sm">
@@ -40,7 +39,7 @@ include_once __DIR__ . '/../includes/navbar.php';
         <div class="card p-4">
           <div class="icon-wrap mb-3"><i class="bi bi-speedometer2"></i></div>
           <h3>Monitoring & API</h3>
-          <p class="text-muted text-sm">Endpoint de santé disponible sur <code>/health</code> avec vérification DB/Cache.</p>
+          <p class="text-muted text-sm">Endpoint de santé disponible sur <code>/health</code> avec vérification MySQL.</p>
           <a href="<?= $baseUrl ?>/health" target="_blank" class="btn btn-ghost btn-sm mt-2">Vérifier /health <i class="bi bi-arrow-right"></i></a>
         </div>
       </div>

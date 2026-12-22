@@ -8,8 +8,8 @@ Technical documentation for the Empty MVC Template (native PHP).
 |---|----------|-------------|
 | 01 | [Getting Started](01-getting-started.md) | Installation, prerequisites, first-run setup |
 | 02 | [Architecture](02-architecture.md) | Request lifecycle, directory structure |
-| 03 | [Configuration](03-configuration.md) | Environment variables, Config service API |
-| 04 | [Routing](04-routing.md) | Attribute-based routing, HTTP method spoofing |
+| 03 | [Configuration](03-configuration.md) | PHP profiles and global constants |
+| 04 | [Routing](04-routing.md) | Explicit route table, HTTP method spoofing |
 | 05 | [Controllers](05-controllers.md) | AbstractController, rendering views, redirects |
 | 06 | [Security](06-security.md) | Encryption, password hashing, CSRF, security headers |
 | 07 | [Authentication](07-authentication.md) | Login flow, session management |

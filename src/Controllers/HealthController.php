@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Services\ApiResponse;
 use App\Services\Database;
-use App\Services\Route;
 
 /**
  * Health & Readiness Endpoints.
@@ -16,7 +15,6 @@ use App\Services\Route;
  */
 class HealthController
 {
-    #[Route('/health', methods: ['GET'])]
     public function health(): void
     {
         $dbOk = Database::isHealthy();
@@ -28,7 +26,6 @@ class HealthController
         ], null, $dbOk ? 200 : 503);
     }
 
-    #[Route('/ready', methods: ['GET'])]
     public function ready(): void
     {
         $dbOk = Database::isHealthy();

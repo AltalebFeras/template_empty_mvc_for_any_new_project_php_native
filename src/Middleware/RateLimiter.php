@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Services\ConfigRouter;
 use App\Services\Database;
 use App\Services\Logger;
 use PDOException;
@@ -39,7 +38,7 @@ final class RateLimiter
         int     $windowSeconds = 60,
         ?string $identifier = null,
     ): bool {
-        $identifier ??= ConfigRouter::getClientIp();
+        $identifier ??= filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP) ?: '0.0.0.0';
         $key        = hash('sha256', "{$action}:{$identifier}");
 
         // Every request counts, including rejected ones, so hammering cannot skip the limit.

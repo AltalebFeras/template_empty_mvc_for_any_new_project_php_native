@@ -66,7 +66,7 @@ if (!RateLimiter::check('api', 60, 60)) {
 RateLimiter::enforce('login', 5, 60);   // 5 attempts per 60 seconds
 ```
 
-Arguments: `action`, `maxAttempts` (default 60), `windowSeconds` (default 60), and an optional `identifier`. The identifier defaults to the client IP from `ConfigRouter::getClientIp()`.
+Arguments: `action`, `maxAttempts` (default 60), `windowSeconds` (default 60), and an optional `identifier`. The identifier defaults to the client IP from `REMOTE_ADDR`.
 
 Per-user limit:
 
@@ -86,12 +86,12 @@ namespace App\Controllers;
 use App\Abstracts\AbstractController;
 use App\Middleware\RateLimiter;
 use App\Services\ApiResponse;
-use App\Services\Route;
 use App\Services\Validator;
 
 class ProductApiController extends AbstractController
 {
-    #[Route('/api/products', methods: ['POST'], authRequired: true, roles: ['admin'])]
+
+    // Register POST /api/products in src/Services/router.php.
     public function store(): void
     {
         RateLimiter::enforce('api', 30, 60);

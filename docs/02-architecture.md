@@ -1,6 +1,6 @@
 # Architecture
 
-A small, plain-PHP MVC template. No framework runtime, no container, no queue. One front controller, attribute-based routes, PDO, and server-rendered views.
+A small, plain-PHP MVC template. No framework runtime, no container, no queue. One front controller, one explicit route table, PDO, and server-rendered views.
 
 ---
 
@@ -8,17 +8,17 @@ A small, plain-PHP MVC template. No framework runtime, no container, no queue. O
 
 ```
 public/index.php
-  └─ src/init.php            Load .env, error handling, session, security headers
+  └─ src/init.php            Load config.local.php / config.prod.php, error handling, session, security headers
        └─ src/Services/router.php
-            1. Find the #[Route] that matches the path and method
+            1. Find the action that matches the path and method
             2. CSRF check for POST/PUT/PATCH/DELETE
-            3. Auth guard (authRequired)
+            3. Check session for protected actions
             4. Role check (roles)
             5. Call the controller method
                  └─ 404 → HomeController::page404()
 ```
 
-Route discovery uses Reflection on `#[Route]` attributes in `src/Controllers/`.
+All routes and guards live in [router.php](../src/Services/router.php).
 
 ---
 
@@ -43,13 +43,13 @@ Route discovery uses Reflection on `#[Route]` attributes in `src/Controllers/`.
 │   ├── Middleware/              SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
 │   ├── Migrations/              Numbered migrations + DB_Empty_Tables.sql
 │   ├── Repositories/            UserRepository
-│   ├── Services/                Config, ConfigRouter, Csrf, Database, Encryption,
-│   │                            Logger, Mail, Migrator, PasswordHasher, Route,
-│   │                            Turnstile, Validator, Authorization, ApiResponse, router.php
+│   ├── Services/                router.php, Csrf, Database, Encryption,
+│   │                            Logger, Mail, Migrator, PasswordHasher,
+│   │                            Turnstile, Validator, Authorization, ApiResponse
 │   ├── Views/                   home/, user/, dashboard/, includes/
 │   └── init.php                 Bootstrap
 ├── tests/                       PHPUnit
-├── .env / .env.example
+├── config.example.php
 └── composer.json
 ```
 
@@ -59,9 +59,9 @@ Route discovery uses Reflection on `#[Route]` attributes in `src/Controllers/`.
 
 | Topic | Approach |
 |-------|----------|
-| Config | `Config` reads `.env` once and caches it in memory for the request |
+| Config | config.php loads global constants from one private PHP file |
 | Database | `Database` is a single PDO connection per request |
-| Routing | `#[Route]` attributes, no route file to maintain |
+| Routing | One explicit table in src/Services/router.php |
 | Authorization | One role per user, checked with `roles:` on the route |
 | Rate limits | `RateLimiter` stores counters in the `rate_limits` table |
 | Passwords | Argon2id via `PasswordHasher`; hashes are upgraded on login when parameters change |
@@ -74,4 +74,10 @@ Route discovery uses Reflection on `#[Route]` attributes in `src/Controllers/`.
 
 ## What Is Not Included
 
-This template is intentionally small. It has no job queue, no Redis or other cache layer, no Docker setup, no file-upload or image pipeline, no CORS middleware, and no ABAC permission system. For those needs, start a Symfony project.
+This template is intentionally small. It has no job queue, no cache service, no Docker setup, no file-upload or image pipeline, no CORS middleware, and no ABAC permission system. For those needs, start a Symfony project.
+
+## Frontend assets
+
+The shared header links four local stylesheets in order: Bootstrap Icons (icons only), root.css (fonts and design tokens), global.css (reusable components), app.css (project overrides). Do not import them again. Change colors and typography in root.css; keep project rules in app.css. No frontend build step is required.
+
+Vendored assets: bootstrap-icons 1.11.3, @fontsource-variable/fraunces 5.3.2 and @fontsource-variable/plus-jakarta-sans 5.3.1 (Latin, normal and italic). Keep the accompanying licenses. For additional scripts, add the appropriate font subsets and unicode ranges.

@@ -14,7 +14,7 @@ User submits login form
     ▼
 ┌──────────────────────────┐
 │ 1. Rate Limit Check      │  Max 5 attempts / 60 sec
-│    └── 429 if exceeded   │  (configurable via .env)
+│    └── 429 if exceeded   │  (configurable via config.local.php / config.prod.php)
 ├──────────────────────────┤
 │ 2. Turnstile Verify      │  Cloudflare bot detection
 │    └── Redirect if fail  │  (bypassed in dev if no key)
@@ -65,7 +65,8 @@ After successful login, the following session keys are set:
 ## Logout Process
 
 ```php
-#[Route('/logout', methods: ['POST'])]
+
+    // Register POST /logout in src/Services/router.php.
 public function logout(): never
 ```
 
@@ -98,7 +99,7 @@ Every 5 minutes, `session_regenerate_id(true)` is called to:
 
 ### Fingerprint Validation
 
-On every request, `ConfigRouter::checkOriginConnection()` compares:
+On protected requests, the router compares:
 - `$_SESSION['ip_address']` vs current `$_SERVER['REMOTE_ADDR']`
 - `$_SESSION['user_agent']` vs current `$_SERVER['HTTP_USER_AGENT']`
 
@@ -111,7 +112,8 @@ If either changes, the session is considered hijacked — it's destroyed immedia
 ### Adding Registration
 
 ```php
-#[Route('/register', methods: ['POST'])]
+
+    // Register POST /register in src/Services/router.php.
 public function register(): void
 {
     // 1. Rate limit

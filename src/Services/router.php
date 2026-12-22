@@ -2,116 +2,99 @@
 
 declare(strict_types=1);
 
-/**
- * Router — attribute-based route dispatcher.
- *
- * Auto-discovers all #[Route] attributes on controller methods,
- * matches the current request path and method, then dispatches.
- *
- * Middleware pipeline (executed in order):
- *   1. CSRF validation (non-safe methods)
- *   2. Authentication guard (if authRequired)
- *   3. RBAC role check (if roles specified)
- *   4. Controller method invocation
- */
+namespace App\Services;
 
+use App\Controllers\DashboardController;
+use App\Controllers\FileController;
+use App\Controllers\HealthController;
 use App\Controllers\HomeController;
-use App\Services\Authorization;
-use App\Services\ConfigRouter;
-use App\Services\Csrf;
-use App\Services\Route;
+use App\Controllers\UserController;
 
-// Normalize the path: parse URI path, strip index.php if rewritten, trim slashes.
-$requestUri = $_SERVER['REQUEST_URI'] ?? $_SERVER['REDIRECT_URL'] ?? '/';
-$path       = (string) parse_url($requestUri, PHP_URL_PATH);
-$path       = (string) preg_replace('#^/index\.php#i', '', $path);
-$route      = '/' . trim($path, '/');
-$method     = ConfigRouter::getMethod();
-
-// -----------------------------------------------------------------------
-// CSRF validation for all state-changing requests.
-// -----------------------------------------------------------------------
-$safeMethods = ['GET', 'HEAD', 'OPTIONS'];
-if (!in_array($method, $safeMethods, true)) {
-    // Support per-form CSRF tokens.
-    $token  = $_POST['_csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    $formId = $_POST['_csrf_form_id'] ?? null;
-
-    if (!Csrf::validateToken($token, $formId)) {
-        http_response_code(403);
-        try {
-            \App\Services\Logger::channel('security')->warning('CSRF validation failed', [
-                'ip'     => ConfigRouter::getClientIp(),
-                'path'   => $route,
-                'method' => $method,
-            ]);
-        } catch (\Throwable) {
-            // Logger not available — fail silently.
-        }
-        new HomeController()->page403();
-    }
+// Each action has a controller, method and access rule: public, login or a list of roles.
+function routes(): array
+{
+    return [
+        '/' => ['GET' => [HomeController::class, 'displayHomepage', 'public']],
+        '/login' => [
+            'GET' => [UserController::class, 'displayLoginForm', 'public'],
+            'POST' => [UserController::class, 'processLogin', 'public'],
+        ],
+        '/logout' => ['POST' => [UserController::class, 'logout', 'login']],
+        '/dashboard' => ['GET' => [DashboardController::class, 'index', 'login']],
+        '/dashboard/admin' => ['GET' => [DashboardController::class, 'admin', ['admin']]],
+        '/file' => ['GET' => [FileController::class, 'serve', 'login']],
+        '/health' => ['GET' => [HealthController::class, 'health', 'public']],
+        '/ready' => ['GET' => [HealthController::class, 'ready', 'public']],
+        '/403' => ['GET' => [HomeController::class, 'page403', 'public']],
+        '/404' => ['GET' => [HomeController::class, 'page404', 'public']],
+        '/500' => ['GET' => [HomeController::class, 'page500', 'public']],
+    ];
 }
 
-// -----------------------------------------------------------------------
-// Route Discovery & Dispatch
-// -----------------------------------------------------------------------
-$controllerDir = __DIR__ . '/../Controllers';
-$dispatched    = false;
-
-foreach (glob($controllerDir . '/*.php') as $file) {
-    $className = 'App\\Controllers\\' . basename($file, '.php');
-
-    if (!class_exists($className)) {
-        continue;
+function requestPath(string $uri, string $url): string
+{
+    $path = explode('?', $uri, 2)[0];
+    $base = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+    if ($base !== '' && ($path === $base || str_starts_with($path, $base . '/'))) {
+        $path = substr($path, strlen($base));
     }
-
-    $reflectionClass = new ReflectionClass($className);
-
-    foreach ($reflectionClass->getMethods(ReflectionMethod::IS_PUBLIC) as $reflectionMethod) {
-        foreach ($reflectionMethod->getAttributes(Route::class) as $attribute) {
-            /** @var Route $routeAttr */
-            $routeAttr = $attribute->newInstance();
-
-            // Match path and HTTP method (HEAD requests match GET routes).
-            $methodMatches = in_array($method, $routeAttr->methods, true)
-                || ($method === 'HEAD' && in_array('GET', $routeAttr->methods, true));
-
-            if ($routeAttr->path !== $route || !$methodMatches) {
-                continue;
-            }
-
-            // --- Authentication Guard ---
-            if ($routeAttr->authRequired) {
-                if (!isset($_SESSION['connected']) || !ConfigRouter::checkOriginConnection()) {
-                    ConfigRouter::redirect((\App\Services\Config::baseUrl()) . '/login');
-                }
-            }
-
-            // --- RBAC Role Check ---
-            if (!empty($routeAttr->roles)) {
-                if (!Authorization::hasAnyRole($routeAttr->roles)) {
-                    http_response_code(403);
-                    try {
-                        \App\Services\Logger::channel('security')->warning('RBAC denied', [
-                            'ip'            => ConfigRouter::getClientIp(),
-                            'path'          => $route,
-                            'required_roles' => $routeAttr->roles,
-                            'user_role'     => Authorization::currentRole(),
-                        ]);
-                    } catch (\Throwable) {
-                    }
-                    new HomeController()->page403();
-                }
-            }
-
-            // --- Dispatch ---
-            $reflectionMethod->invoke(new $className());
-            $dispatched = true;
-            break 3;
-        }
-    }
+    $path = preg_replace('~^/index\.php(?=/|$)~', '', $path);
+    return '/' . trim((string) $path, '/');
 }
 
-if (!$dispatched) {
-    new HomeController()->page404();
+function requestMethod(): string
+{
+    $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+    $override = $_POST['_method'] ?? '';
+    if ($method === 'POST' && is_string($override) && in_array(strtoupper($override), ['PUT', 'PATCH', 'DELETE'], true)) {
+        return strtoupper($override);
+    }
+    return $method;
+}
+
+function dispatch(): void
+{
+    $path = requestPath($_SERVER['REQUEST_URI'] ?? '/', APP_URL);
+    $method = requestMethod();
+    $actions = routes()[$path] ?? [];
+    if (!$actions) {
+        (new HomeController())->page404();
+        return;
+    }
+
+    if (isset($actions['GET'])) {
+        $actions['HEAD'] ??= $actions['GET'];
+    }
+    if (!isset($actions[$method])) {
+        header('Allow: ' . implode(', ', array_keys($actions)));
+        http_response_code(405);
+        return;
+    }
+
+    [$controller, $action, $access] = $actions[$method];
+    if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        $token = $_POST['_csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        $form = $_POST['_csrf_form_id'] ?? null;
+        if (!is_string($token) || ($form !== null && !is_string($form)) || !Csrf::validateToken($token, $form)) {
+            (new HomeController())->page403();
+            return;
+        }
+    }
+
+    if ($access !== 'public') {
+        if (($_SESSION['connected'] ?? false) !== true
+            || ($_SESSION['ip_address'] ?? null) !== ($_SERVER['REMOTE_ADDR'] ?? '')
+            || ($_SESSION['user_agent'] ?? null) !== ($_SERVER['HTTP_USER_AGENT'] ?? '')) {
+            session_unset();
+            session_regenerate_id(true);
+            header('Location: ' . APP_URL . '/login');
+            return;
+        }
+        if ($access !== 'login' && (!is_array($access) || !Authorization::hasAnyRole($access))) {
+            (new HomeController())->page403();
+            return;
+        }
+    }
+
+    (new $controller())->$action();
 }

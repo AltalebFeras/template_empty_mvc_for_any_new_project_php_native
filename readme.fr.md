@@ -5,7 +5,7 @@ Pour les projets complexes, utilisez Symfony.
 
 ## Fonctionnalités
 
-- Routage par attributs `#[Route]` sur les méthodes des contrôleurs (découverte par Reflection)
+- Routage centralisé dans src/Services/router.php
 - Singleton PDO en mode d'erreur strict, et un `AbstractRepository` simple
 - Migrations (`up` / `down` / `status`) suivies dans la table `_migrations`
 - Connexion par session, hachage Argon2id avec rehash transparent
@@ -26,11 +26,15 @@ Extensions requises : `pdo_mysql`, `openssl`, `mbstring`, `curl`, `json`, `sessi
 
 ## Installation
 
+[Local / production](docs/01-getting-started.md) | [Configuration](docs/03-configuration.md) | [AI agents](AGENTS.md)
+
 ```bash
 composer install
-cp .env.example .env        # puis renseignez DB_*, APP_KEY et les paramètres mail
-php bin/migrate.php up
-php bin/create_admin.php    # optionnel : créer un utilisateur admin
+php bin/install.php local
+# Modifier config.local.php (URL, MySQL, SMTP, Turnstile)
+php bin/install.php local --finish
+php bin/create_admin.php admin@example.org
+php -S localhost:8000 -t public
 ```
 
 Pointez la racine de votre serveur web vers `public/`.
@@ -48,10 +52,10 @@ php bin/migrate.php status  # état des migrations
 ## Parcours d'une requête
 
 1. `public/index.php` charge `src/init.php` (configuration, gestion des erreurs, session, en-têtes de sécurité).
-2. `src/Services/router.php` trouve la méthode `#[Route]` correspondante.
+2. Le routeur recherche le chemin et la méthode HTTP.
 3. Le CSRF est vérifié sur les méthodes non sûres.
-4. Si `authRequired: true`, l'utilisateur doit être connecté.
-5. Si `roles: [...]` est défini, le rôle courant doit figurer dans la liste.
+4. Si `'login'`, l'utilisateur doit être connecté.
+5. Si `['admin', 'editor']` est défini, le rôle courant doit figurer dans la liste.
 6. La méthode du contrôleur s'exécute et renvoie une vue ou du JSON.
 
 ## Autorisation
@@ -69,7 +73,7 @@ La comparaison de rôle est exacte. Il n'y a ni hiérarchie de rôles ni table d
 
 ## Notes de sécurité
 
-- Définissez `APP_DEBUG=false` en production.
+- Définissez `define('APP_DEBUG', false);` en production.
 - L'IP client vient de `REMOTE_ADDR`. Derrière un reverse proxy, faites en sorte que le proxy renseigne `REMOTE_ADDR` (par exemple avec `mod_remoteip` ou `realip` pour nginx). `X-Forwarded-For` est volontairement ignoré.
 - Changez `APP_KEY`, les mots de passe de base de données et les clés Turnstile s'ils ont déjà été exposés.
 - Le hachage utilise Argon2id avec les paramètres minimaux OWASP (19 MiB, 2 itérations, 1 voie). Les hachages existants sont mis à jour à la prochaine connexion réussie.
@@ -88,8 +92,14 @@ src/
   Abstracts/    AbstractController, AbstractRepository
   Middleware/   SecurityHeaders, RateLimiter, RequestLogger, ThreatLogger
   Migrations/   Fichiers de migration et dumps SQL
-  Services/     Router, Route, Authorization, Csrf, Database, Config, Mail, ...
+  Services/     router.php, Authorization, Csrf, Database, Mail, ...
   Views/        Modèles PHP
 tests/          Tests PHPUnit
 docs/           Documentation
 ```
+
+## Formatage automatique
+
+En développement, `composer install` active PHP CS Fixer avant chaque commit (PSR-12, quatre espaces). Les fichiers PHP entièrement indexés sont corrigés puis indexés de nouveau. Pour un fichier partiellement indexé, seule la version indexée est contrôlée. En cas de blocage, corrigez le fichier puis utilisez `git add -p`.
+
+Commandes : `composer format`, `composer format:check`, `composer hooks:install`.

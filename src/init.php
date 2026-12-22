@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * Execution order:
  *   1. Composer autoloader
- *   2. Environment configuration (.env)
+ *   2. PHP configuration
  *   3. Error & exception handling
  *   4. Session initialisation (secure)
  *   5. Security headers
@@ -22,10 +22,16 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Middleware\RequestLogger;
 use App\Middleware\SecurityHeaders;
-use App\Services\Config;
 use App\Services\Logger;
 
-Config::boot();
+ini_set('display_errors', '0');
+try {
+    require_once dirname(__DIR__) . '/config.php';
+} catch (Throwable $error) {
+    error_log('Configuration error: ' . $error->getMessage());
+    http_response_code(500);
+    exit('Application configuration unavailable.');
+}
 
 // -----------------------------------------------------------------------
 // Helper Functions (Asset cache-busting)
@@ -46,7 +52,7 @@ if (!function_exists('asset_url')) {
             $version = (string)time();
         }
 
-        $basePath = (string) parse_url(Config::baseUrl(), PHP_URL_PATH);
+        $basePath = (string) parse_url(APP_URL, PHP_URL_PATH);
         $basePath = rtrim($basePath, '/');
 
         return $basePath . $cleanPath . '?v=' . $version;
@@ -56,8 +62,8 @@ if (!function_exists('asset_url')) {
 // -----------------------------------------------------------------------
 // 2. Error Reporting (environment-aware)
 // -----------------------------------------------------------------------
-if (Config::isProduction()) {
-    error_reporting(0);
+if (!APP_DEBUG) {
+    error_reporting(E_ALL);
     ini_set('display_errors', '0');
     ini_set('log_errors', '1');
     ini_set('error_log', dirname(__DIR__) . '/logs/php-errors.log');
@@ -85,7 +91,7 @@ set_exception_handler(function (\Throwable $e): void {
         error_log('FATAL: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
     }
 
-    if (Config::isProduction()) {
+    if (!APP_DEBUG) {
         // Show a clean 500 page — never raw stack traces.
         include __DIR__ . '/Views/home/500.php';
     } else {
@@ -104,12 +110,12 @@ if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_only_cookies', '1');
     ini_set('session.cookie_httponly', '1');
     ini_set('session.cookie_samesite', 'Strict');
-    ini_set('session.gc_maxlifetime', (string) Config::getInt('SESSION_LIFETIME', 7200));
+    ini_set('session.gc_maxlifetime', (string) SESSION_LIFETIME);
 
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
-        'secure'   => Config::isProduction(),
+        'secure'   => IS_PROD,
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
@@ -117,7 +123,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 
     // --- Idle Timeout ---
-    $idleTimeout = Config::getInt('SESSION_IDLE_TIMEOUT', 1800);
+    $idleTimeout = SESSION_IDLE_TIMEOUT;
     if (isset($_SESSION['_last_activity'])) {
         if (time() - $_SESSION['_last_activity'] > $idleTimeout) {
             // Check if user was logged in before destroying session
@@ -157,3 +163,4 @@ RequestLogger::log();
 // 7. Route Dispatch
 // -----------------------------------------------------------------------
 require_once __DIR__ . '/Services/router.php';
+App\Services\dispatch();

@@ -6,82 +6,68 @@ namespace App\Entities;
 
 class User
 {
-    private int $userId;
-    private string $firstName;
-    private string $lastName;
+    private int $user_id;
+    private string $first_name;
+    private string $last_name;
     private string $email;
     private string $password;
-    private bool $isActivated;
-    private mixed $createdAt;
-    private int $roleId;
+    private bool $is_activated;
+    private mixed $created_at;
+    private ?string $updated_at = null;
+    private int $role_id;
 
+    public function setUpdatedAt(string $timestamp): self
+    {
+        $this->updated_at = $timestamp;
+        return $this;
+    }
 
+    public function getUpdatedAt(): ?string
+    {
+        return $this->updated_at;
+    }
 
-    /**
-     * Get the value of userId
-     */
     public function getUserId(): int
     {
-        return $this->userId;
+        return $this->user_id;
     }
 
-    /**
-     * Set the value of userId
-     */
-    public function setUserId(int $userId): self
+    public function setUserId(int $user_id): self
     {
-        $this->userId = $userId;
+        $this->user_id = $user_id;
 
         return $this;
     }
 
-    /**
-     * Get the value of firstName
-     */
     public function getFirstName(): string
     {
-        return $this->firstName;
+        return $this->first_name;
     }
 
-    /**
-     * Set the value of firstName
-     */
-    public function setFirstName(string $firstName): self
+    public function setFirstName(string $first_name): self
     {
-        $this->firstName = $firstName;
+        $this->first_name = $first_name;
 
         return $this;
     }
 
-    /**
-     * Get the value of lastName
-     */
     public function getLastName(): string
     {
-        return $this->lastName;
+        return $this->last_name;
     }
 
-    /**
-     * Set the value of lastName
-     */
-    public function setLastName(string $lastName): self
+    public function setLastName(string $last_name): self
     {
-        $this->lastName = $lastName;
+        $this->last_name = $last_name;
 
         return $this;
     }
 
-    /**
-     * Get the value of email
-     */
     public function getEmail(): string
     {
         return $this->email;
     }
 
-    /**
-     * Set the value of email
-     */
     public function setEmail(string $email): self
     {
         $this->email = $email;
@@ -89,17 +75,11 @@ class User
         return $this;
     }
 
-    /**
-     * Get the value of password
-     */
     public function getPassword(): string
     {
         return $this->password;
     }
 
-    /**
-     * Set the value of password
-     */
     public function setPassword(string $password): self
     {
         $this->password = $password;
@@ -107,56 +87,38 @@ class User
         return $this;
     }
 
-    /**
-     * Get the value of isActivated
-     */
-    public function isIsActivated(): bool
+    public function isActivated(): bool
     {
-        return $this->isActivated;
+        return $this->is_activated;
     }
 
-    /**
-     * Set the value of isActivated
-     */
-    public function setIsActivated(bool $isActivated): self
+    public function setIsActivated(bool $is_activated): self
     {
-        $this->isActivated = $isActivated;
+        $this->is_activated = $is_activated;
 
         return $this;
     }
 
-    /**
-     * Get the value of createdAt
-     */
     public function getCreatedAt(): mixed
     {
-        return $this->createdAt;
+        return $this->created_at;
     }
 
-    /**
-     * Set the value of createdAt
-     */
-    public function setCreatedAt(mixed $createdAt): self
+    public function setCreatedAt(mixed $created_at): self
     {
-        $this->createdAt = $createdAt;
+        $this->created_at = $created_at;
 
         return $this;
     }
 
-    /**
-     * Get the value of roleId
-     */
     public function getRoleId(): int
     {
-        return $this->roleId;
+        return $this->role_id;
     }
 
-    /**
-     * Set the value of roleId
-     */
-    public function setRoleId(int $roleId): self
+    public function setRoleId(int $role_id): self
     {
-        $this->roleId = $roleId;
+        $this->role_id = $role_id;
 
         return $this;
     }

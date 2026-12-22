@@ -66,8 +66,7 @@ final class Migrator
                 if ($this->db->inTransaction()) {
                     $this->db->rollBack();
                 }
-                echo "✗ Failed: {$name} — {$e->getMessage()}\n";
-                break;
+                throw $e;
             }
         }
 
@@ -120,8 +119,7 @@ final class Migrator
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
-            echo "✗ Rollback failed: {$last} — {$e->getMessage()}\n";
-            return null;
+            throw $e;
         }
     }
 

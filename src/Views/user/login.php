@@ -9,7 +9,7 @@
                 <h1 class="auth-title">Connexion</h1>
             </div>
 
-            <form action="<?= htmlspecialchars(\App\Services\Config::baseUrl() . '/login', ENT_QUOTES, 'UTF-8') ?>" method="POST" class="d-flex flex-col gap-4">
+            <form action="<?= htmlspecialchars(APP_URL . '/login', ENT_QUOTES, 'UTF-8') ?>" method="POST" class="d-flex flex-col gap-4">
                 <?= \App\Services\Csrf::inputField() ?>
 
                 <div class="form-group">

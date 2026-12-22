@@ -18,16 +18,15 @@ Major desktop and mobile email clients (Outlook Word engine, Gmail, Apple Mail, 
 
 ## Configuration
 
-SMTP credentials are defined in `.env`:
+SMTP credentials are defined in `config.local.php / config.prod.php`:
 
-```env
-MAIL_HOST=smtp.mailtrap.io
-MAIL_PORT=587
-MAIL_USERNAME=your_username
-MAIL_PASSWORD=your_password
-MAIL_ENCRYPTION=tls                  # tls | ssl | ''
-MAIL_FROM_ADDRESS=noreply@example.com
-MAIL_FROM_NAME=MyApplication
+```php
+define('MAIL_HOST', 'smtp.mailtrap.io');
+define('MAIL_PORT', 587);
+define('MAIL_USERNAME', 'your_username');
+define('MAIL_PASSWORD', 'your_password');
+define('MAIL_ENCRYPTION', 'tls');
+define('MAIL_FROM_ADDRESS', 'noreply@example.com');
 ```
 
 ### Encryption Behavior
@@ -43,13 +42,12 @@ MAIL_FROM_NAME=MyApplication
 
 ```php
 use App\Services\Mail;
-use App\Services\Config;
 
 $mailer = new Mail();
 
 $mailer->sendEmail(
-    from: Config::get('MAIL_FROM_ADDRESS'),
-    fromName: Config::get('MAIL_FROM_NAME'),
+    from: MAIL_FROM_ADDRESS,
+    fromName: MAIL_FROM_NAME,
     to: 'recipient@example.com',
     toName: 'Jane Doe',
     subject: 'Welcome to Our Platform!',

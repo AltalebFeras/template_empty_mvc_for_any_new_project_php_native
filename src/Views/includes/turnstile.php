@@ -10,7 +10,7 @@
  * Verify it server-side using App\Services\Turnstile::verify().
  */
 
-$turnstileSiteKey = \App\Services\Config::get('TURNSTILE_SITE_KEY', '');
+$turnstileSiteKey = TURNSTILE_SITE_KEY;
 ?>
 
 <?php if ($turnstileSiteKey !== ''): ?>

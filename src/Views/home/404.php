@@ -8,7 +8,7 @@
             <h1 class="h2 mb-3">Page Introuvable</h1>
             <p class="text-muted mb-4">La page que vous recherchez semble introuvable ou a été déplacée.</p>
             <div>
-                <a class="btn btn-primary" href="<?= \App\Services\Config::baseUrl() ?>/">
+                <a class="btn btn-primary" href="<?= APP_URL ?>/">
                     <i class="bi bi-house"></i> Retour à l'accueil
                 </a>
             </div>

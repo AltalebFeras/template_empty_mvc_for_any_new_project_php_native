@@ -1,0 +1,15 @@
+grumphp:
+    process_timeout: 120
+    fixer:
+        enabled: false # The hook already formats staged PHP without prompting.
+    tasks:
+        phpcsfixer:
+            config: .php-cs-fixer.dist.php
+            diff: true
+        phpstan:
+            configuration: phpstan.neon
+            memory_limit: 512M
+            use_grumphp_paths: false
+        phpunit:
+            config_file: phpunit.xml
+            always_execute: true

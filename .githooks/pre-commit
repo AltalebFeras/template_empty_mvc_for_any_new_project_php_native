@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Native MVC: PHP CS Fixer
+set -euo pipefail
+
+if [[ ! -f vendor/bin/grumphp || ! -f vendor/bin/php-cs-fixer ]]; then
+    echo "Missing commit checks. Run composer install with development dependencies." >&2
+    exit 1
+fi
+
+files=()
+while IFS= read -r -d '' file; do
+    case "$file" in
+        src/*.php|bin/*.php|tests/*.php|public/*.php|config.php|config.example.php|.php-cs-fixer.dist.php) ;;
+        *) continue ;;
+    esac
+    [[ -f "$file" && ! -L "$file" ]] || continue
+
+    # Never stage the working copy of a partially staged file.
+    if ! git diff --quiet -- "$file"; then
+        if ! git show ":$file" | php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --using-cache=no --quiet -- -; then
+            echo "Format and re-stage the intended changes in $file (partially staged)." >&2
+            exit 1
+        fi
+        continue
+    fi
+    files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if (( ${#files[@]} )); then
+    php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --show-progress=none -- "${files[@]}"
+    git --literal-pathspecs add -- "${files[@]}"
+fi
+
+# Run the full suite even for commits without PHP changes.
+exec php vendor/bin/grumphp run --no-interaction

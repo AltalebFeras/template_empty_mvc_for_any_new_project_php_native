@@ -1,5 +1,18 @@
 parameters:
     level: 6
+    scanFiles:
+        - config.example.php
+        - config.php
+    dynamicConstantNames:
+        IS_PROD: bool
+        APP_URL: string
+        APP_DEBUG: bool
+        DB_DRIVER: string
+        MAIL_HOST: string
+        MAIL_USERNAME: string
+        MAIL_ENCRYPTION: string
+        MAIL_PORT: int
+        TURNSTILE_SECRET_KEY: string
     paths:
         - src
     excludePaths:

@@ -31,11 +31,11 @@ final class Turnstile
      */
     public static function verify(string $responseToken, ?string $remoteIp = null): TurnstileResult
     {
-        $secretKey = Config::get('TURNSTILE_SECRET_KEY', '');
+        $secretKey = TURNSTILE_SECRET_KEY;
 
         if ($secretKey === '') {
             // If no key configured, skip verification (development mode).
-            if (!Config::isProduction()) {
+            if (!IS_PROD) {
                 return new TurnstileResult(true, []);
             }
             return new TurnstileResult(false, ['missing-secret-key']);
@@ -98,8 +98,8 @@ final class Turnstile
         $isTestKey  = $data['metadata']['result_with_testing_key'] ?? false;
 
         // Validate hostname matches our domain (only in production with real keys).
-        if ($success && $hostname !== null && Config::isProduction() && !$isTestKey) {
-            $expectedHost = parse_url(Config::baseUrl(), PHP_URL_HOST);
+        if ($success && $hostname !== null && IS_PROD && !$isTestKey) {
+            $expectedHost = parse_url(APP_URL, PHP_URL_HOST);
             if ($expectedHost && $hostname !== $expectedHost) {
                 $success    = false;
                 $errorCodes[] = 'hostname-mismatch';

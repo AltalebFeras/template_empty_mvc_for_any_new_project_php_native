@@ -7,11 +7,9 @@ namespace App\Controllers;
 use App\Abstracts\AbstractController;
 use App\Middleware\RateLimiter;
 use App\Repositories\UserRepository;
-use App\Services\Config;
 use App\Services\Csrf;
 use App\Services\Logger;
 use App\Services\PasswordHasher;
-use App\Services\Route;
 use App\Services\Turnstile;
 use App\Services\Validator;
 
@@ -26,7 +24,6 @@ class UserController extends AbstractController
     /**
      * GET /login — display the sign-in form.
      */
-    #[Route('/login', methods: ['GET'])]
     public function displayLoginForm(): void
     {
         $this->render('user/login');
@@ -35,15 +32,20 @@ class UserController extends AbstractController
     /**
      * POST /login — process the sign-in form.
      */
-    #[Route('/login', methods: ['POST'])]
     public function processLogin(): void
     {
         // --- Rate Limiting ---
         RateLimiter::enforce(
             'login',
-            Config::getInt('RATE_LIMIT_LOGIN', 5),
-            Config::getInt('RATE_LIMIT_WINDOW', 60)
+            RATE_LIMIT_LOGIN,
+            RATE_LIMIT_WINDOW
         );
+
+        foreach (['email', 'password', 'cf-turnstile-response'] as $field) {
+            if (!is_string($_POST[$field] ?? '')) {
+                $this->redirect('login', [], ['Invalid form data.']);
+            }
+        }
 
         // --- Turnstile Verification ---
         $turnstileResponse = $_POST['cf-turnstile-response'] ?? '';
@@ -71,7 +73,7 @@ class UserController extends AbstractController
         $storedHash = $user ? $user->getPassword() : PasswordHasher::DUMMY_HASH;
         $passwordOk = PasswordHasher::verify($_POST['password'], $storedHash);
 
-        if (!$user || !$passwordOk) {
+        if (!$user || !$passwordOk || !$user->isActivated()) {
             Logger::channel('security')->warning('Failed login attempt', [
                 'email' => $_POST['email'],
                 'ip'    => $_SERVER['REMOTE_ADDR'] ?? '',
@@ -111,7 +113,6 @@ class UserController extends AbstractController
     /**
      * POST /logout — destroy session and redirect.
      */
-    #[Route('/logout', methods: ['POST'])]
     public function logout(): void
     {
         $userId = $_SESSION['user_id'] ?? null;
@@ -130,14 +131,4 @@ class UserController extends AbstractController
         $this->redirect('login');
     }
 
-    /**
-     * GET /dashboard — protected page (requires authentication).
-     */
-    #[Route('/dashboard', methods: ['GET'], authRequired: true)]
-    public function displayDashboard(): void
-    {
-        // Release session lock for read-only page.
-        session_write_close();
-        $this->render('dashboard/dashboard');
-    }
 }

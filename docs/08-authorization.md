@@ -17,9 +17,8 @@ Each user has one `role_id` (`users.role_id` → `roles.role_id`).
 ## Route Checks
 
 ```php
-#[Route('/profile', authRequired: true)]                              // any logged-in user
-#[Route('/admin', authRequired: true, roles: ['admin'])]              // admin only
-#[Route('/posts', methods: ['POST'], authRequired: true, roles: ['admin', 'editor'])]
+'/dashboard' => ['GET' => [DashboardController::class, 'index', 'login']],
+'/dashboard/admin' => ['GET' => [DashboardController::class, 'admin', ['admin']]],
 ```
 
 `roles` is an allow-list: the current role must match one of the listed names. The check runs in `src/Services/router.php` after CSRF and the auth guard.
@@ -49,6 +48,6 @@ if ($post->getUserId() !== (int) $_SESSION['user_id'] && !Authorization::hasAnyR
 
 ## Adding Roles
 
-Insert the row into `roles` (through a migration or SQL), then use its name in `roles: [...]`.
+Insert the row into `roles` (through a migration or SQL), then use its name in `['admin', 'editor']`.
 
 For fine-grained per-action permissions, use Symfony. Permission tables were removed from this template.

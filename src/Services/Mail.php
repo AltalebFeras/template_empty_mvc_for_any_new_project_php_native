@@ -18,7 +18,7 @@ use PHPMailer\PHPMailer\PHPMailer;
  *
  * Usage:
  *   $mailer = new Mail();
- *   $mailer->sendEmail(Config::get('MAIL_FROM_ADDRESS'), 'Site', $to, $name, 'Welcome', 'Your account is active.');
+ *   $mailer->sendEmail(MAIL_FROM_ADDRESS, 'Site', $to, $name, 'Welcome', 'Your account is active.');
  */
 final class Mail
 {
@@ -36,16 +36,19 @@ final class Mail
 
     private function configureSMTP(): void
     {
+        if (!MAIL_HOST) {
+            throw new \RuntimeException('Configure MAIL_HOST before sending email.');
+        }
         $this->mail->isSMTP();
-        $this->mail->Host     = Config::get('MAIL_HOST', '');
-        $this->mail->SMTPAuth = true;
-        $this->mail->Port     = Config::getInt('MAIL_PORT', 587);
-        $this->mail->Username = Config::get('MAIL_USERNAME', '');
-        $this->mail->Password = Config::get('MAIL_PASSWORD', '');
+        $this->mail->Host     = MAIL_HOST;
+        $this->mail->SMTPAuth = MAIL_USERNAME !== '';
+        $this->mail->Port     = MAIL_PORT;
+        $this->mail->Username = MAIL_USERNAME;
+        $this->mail->Password = MAIL_PASSWORD;
         $this->mail->CharSet  = 'UTF-8';
 
         // Encryption: port 465 = SMTPS/SSL, port 587 = STARTTLS
-        $encryption = strtolower((string) Config::get('MAIL_ENCRYPTION', 'tls'));
+        $encryption = strtolower((string) MAIL_ENCRYPTION);
         if ($encryption === 'ssl' || $encryption === 'smtps' || $this->mail->Port === 465) {
             $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $this->mail->SMTPAutoTLS = true;
@@ -53,6 +56,9 @@ final class Mail
             $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $this->mail->SMTPAutoTLS = true;
         } else {
+            if (IS_PROD) {
+                throw new \RuntimeException('SMTP requires TLS in production.');
+            }
             $this->mail->SMTPSecure = '';
             $this->mail->SMTPAutoTLS = false;
         }
@@ -238,9 +244,11 @@ final class Mail
         array  $headers = []
     ): void {
         try {
-            $siteUrl  = Config::baseUrl() . '/';
+            $siteUrl  = APP_URL . '/';
             $logoPath = $siteUrl . 'assets/imgs/logo.svg';
 
+            $this->mail->clearAllRecipients();
+            $this->mail->clearCustomHeaders();
             $this->mail->setFrom($from, $fromName);
             $this->mail->addAddress($to, $toName);
 
@@ -261,6 +269,8 @@ final class Mail
                 'error' => $this->mail->ErrorInfo,
             ]);
             throw new \RuntimeException('Failed to send email: ' . $e->getMessage());
+        } finally {
+            $this->mail->clearAttachments();
         }
     }
 }
